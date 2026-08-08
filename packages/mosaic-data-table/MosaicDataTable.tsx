@@ -26,12 +26,12 @@ const MosaicDataTableComponent = <T extends any,>(props: PropsWithChildren<Mosai
     
     const columns = useMemo((): Array<ColumnDef<any>> => {
 
-		const visileHeadCells = headCells.filter((headCell) => headCell.visible ?? true);
+		const visibleHeadCells = headCells.filter((headCell) => headCell.visible ?? true);
 
         return pluginMap.gridColumns.reduce((acc: Array<ColumnDef<any>>, plugin: MosaicDataTableGridColumnsPlugin): Array<ColumnDef<any>> => {
             const cellContent = plugin.getColumns?.({ headCells: acc, memoStore: memoStore.current });
             return cellContent ?? [];
-        }, visileHeadCells);
+        }, visibleHeadCells);
 
     }, [...pluginMap.gridColumns, headCells]);
 

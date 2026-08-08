@@ -136,9 +136,9 @@ export function useRowDetails<T = any>(store: RowDetailStore, key: string): Deta
 	);
 }
 
-const sys_expansion = {
+const sys_expansion: ColumnDef = {
 	id: 'sys_expansion',
-	label: '',
+	header: '',
 	width: 46,
 	pin: 'left'
 };

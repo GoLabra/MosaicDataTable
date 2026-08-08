@@ -2,9 +2,9 @@ import { ReactNode, useState } from "react";
 import { GridApi, ColumnDef, MosaicDataTableBodyCellContentRenderPlugin, MosaicDataTableGridColumnsPlugin, MosaicDataTablePlugin } from "../types/table-types";
 import { Box } from "@mui/material";
 
-const columns_fill_row_space = {
+const columns_fill_row_space: ColumnDef = {
     id: 'columns-fill-row-space',
-    label: '',
+    header: '',
 };
 
 export const ColumnsFillRowSpacePlugin: MosaicDataTableGridColumnsPlugin & MosaicDataTableBodyCellContentRenderPlugin = {

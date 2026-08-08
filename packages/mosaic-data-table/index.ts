@@ -14,8 +14,8 @@ export { AbsoluteHeightContainer } from './absolute-auto-height-container'
 export * from './style'
 
 // export all builed-in plugins
-export * from './plugins/colum-sort-plugin'
-export * from './plugins/culmns-fill-row-space-plugin'
+export * from './plugins/column-sort-plugin'
+export * from './plugins/columns-fill-row-space-plugin'
 export * from './plugins/custom-cell-content-render-plugin'
 export * from './plugins/empty-data-plugin'
 export * from './plugins/hide-header-plugin'

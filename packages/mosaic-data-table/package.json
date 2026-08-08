@@ -22,7 +22,8 @@
         "dist"
     ],
     "scripts": {
-        "build": "tsup",
+        "typecheck": "tsc --noEmit",
+        "build": "tsc --noEmit && tsup",
         "test": "echo \"Error: no test specified\" && exit 1",
         "deploy": "npm version patch && npm run build && npm publish"
     },

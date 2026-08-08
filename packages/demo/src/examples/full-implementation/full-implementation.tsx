@@ -3,7 +3,7 @@
 import { CountryIcon } from '@/lib/icons/country-icon';
 import { stringAvatar } from '@/util/avatar-util';
 import { Stack, Avatar, Chip, LinearProgress, Rating, MenuItem, ListItemIcon, Box, Typography } from '@mui/material';
-import { AbsoluteHeightContainer, Action, ColumnsFillRowSpacePlugin, ColumnSortPlugin, CustomBodyCellContentRenderPlugin, EmptyDataPlugin, ColumnDef, HighlightColumnPlugin, MosaicDataTable, PaddingPluggin, PinnedColumnsPlugin, RowActionsPlugin, RowSelectionPlugin, SkeletonLoadingPlugin, SummaryRowPlugin, useGridPlugins, usePluginWithParams, FilterRowPlugin, DefaultStringFilterOptions, DefaultNumberDateFilterOptions, createRowSelectionStore, createResponsivePin, createFilterRowStore, RowDetailPlugin, createRowDetailStore } from 'mosaic-data-table';
+import { AbsoluteHeightContainer, Action, ColumnsFillRowSpacePlugin, ColumnSortPlugin, CustomBodyCellContentRenderPlugin, EmptyDataPlugin, ColumnDef, HighlightColumnPlugin, MosaicDataTable, PaddingPlugin, PinnedColumnsPlugin, RowActionsPlugin, RowSelectionPlugin, SkeletonLoadingPlugin, SummaryRowPlugin, useGridPlugins, usePluginWithParams, FilterRowPlugin, DefaultStringFilterOptions, DefaultNumberDateFilterOptions, createRowSelectionStore, createResponsivePin, createFilterRowStore, RowDetailPlugin, createRowDetailStore } from 'mosaic-data-table';
 import { useCallback, useMemo } from 'react';
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
@@ -216,7 +216,7 @@ export const FullImplementationTable = () => {
         }),
 
         // add padding to the table cells
-        usePluginWithParams(PaddingPluggin, {}),
+        usePluginWithParams(PaddingPlugin, {}),
 
         // add sorting functionality
         usePluginWithParams(ColumnSortPlugin, {

@@ -6,7 +6,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import { Avatar, Button, Checkbox, Chip, FormControlLabel, LinearProgress, ListItemIcon, MenuItem, Rating, Stack, Typography } from '@mui/material';
 import dayjs from 'dayjs';
-import { AbsoluteHeightContainer, Action, ColumnDef, ColumnsFillRowSpacePlugin, ColumnSortPlugin, createFilterRowStore, createResponsivePin, createRowDetailStore, createRowSelectionStore, CustomBodyCellContentRenderPlugin, DefaultNumberDateFilterOptions, DefaultStringFilterOptions, EmptyDataPlugin, Filter, FilterRowPlugin, HighlightColumnPlugin, MosaicDataTable, Order, PaddingPluggin, PinnedColumnsPlugin, RowActionsPlugin, RowDetailPlugin, RowSelectionPlugin, SkeletonLoadingPlugin, SummaryRowPlugin, useGridPlugins, usePluginWithParams } from 'mosaic-data-table';
+import { AbsoluteHeightContainer, Action, ColumnDef, ColumnsFillRowSpacePlugin, ColumnSortPlugin, createFilterRowStore, createResponsivePin, createRowDetailStore, createRowSelectionStore, CustomBodyCellContentRenderPlugin, DefaultNumberDateFilterOptions, DefaultStringFilterOptions, EmptyDataPlugin, Filter, FilterRowPlugin, HighlightColumnPlugin, MosaicDataTable, Order, PaddingPlugin, PinnedColumnsPlugin, RowActionsPlugin, RowDetailPlugin, RowSelectionPlugin, SkeletonLoadingPlugin, SummaryRowPlugin, useGridPlugins, usePluginWithParams } from 'mosaic-data-table';
 import { useCallback, useMemo, useState } from 'react';
 import { useSelection } from './hooks/use-selection';
 import { data } from './data';
@@ -222,7 +222,7 @@ export const KeepItSimpleTable = () => {
         }),
 
         // add padding to the table cells
-        usePluginWithParams(PaddingPluggin, {}),
+        usePluginWithParams(PaddingPlugin, {}),
 
         // add sorting functionality
         usePluginWithParams(ColumnSortPlugin, {

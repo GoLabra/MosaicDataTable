@@ -9,10 +9,10 @@ const PaddedBox = styled(Box)({
 });
 
 
-export const PaddingPluggin = ({ 
-    skipCellHeads = ['sys_expansion', 'sys_selection', 'sys_actions'] as const 
+export const PaddingPlugin = ({
+    skipCellHeads = ['sys_expansion', 'sys_selection', 'sys_actions']
 }: {
-    skipCellHeads?: string[];
+    skipCellHeads?: readonly string[];
 }): MosaicDataTableHeadCellContentRenderPlugin & MosaicDataTableBodyCellContentRenderPlugin => {
 
     return {
@@ -39,4 +39,8 @@ export const PaddingPluggin = ({
             return gridApi.memoStore.memoFunction(`padding-body${headcell.id}-${rowId}`, (children: ReactNode) => (<PaddedBox> {children} </PaddedBox>))(children);
         }
     }
-}   
+}
+
+/** @deprecated Use {@link PaddingPlugin} instead (typo fixed). */
+export const PaddingPluggin = PaddingPlugin;
+

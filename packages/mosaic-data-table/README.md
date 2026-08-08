@@ -1,327 +1,344 @@
 # Mosaic Data Table
 
-A lightweight, extensible React data table library built with Material-UI. The core table functionality can be enhanced through a powerful plugin system.
+A lightweight, plugin-based React data table for [Material UI](https://mui.com/). The core renders a plain MUI `<Table>`; everything else — sorting, filtering, selection, pinned columns, row details, loading states — is a plugin you opt into. Use only what you need.
+
+**[Live demo →](https://golabra.github.io/MosaicDataTable/)**
 
 ## Features
 
-- 🔌 Plugin-based architecture
-- 📦 Small core with extensible functionality
-- 🎨 Material-UI based styling
-- 🚀 TypeScript support
-
-## Demo 
-[MosaicDataTable Demo](https://golabra.github.io/MosaicDataTable/)
+- 🔌 Plugin architecture — the core stays small, features compose
+- 📌 Pinned (sticky) columns, including responsive pinning by breakpoint
+- 🔍 Filter row, column sorting, row selection, row details, row actions
+- 💀 Skeleton loading and empty states
+- 🎨 Material UI styling, themable via CSS variables
+- 🧩 Write your own plugins against 23 documented hook points
+- 🚀 Full TypeScript support
 
 ## Installation
 
 ```bash
 npm install mosaic-data-table
-# or
-yarn add mosaic-data-table
 ```
 
-## Basic Usage
+Peer dependencies: `react` / `react-dom` 18, `@mui/material` 6, `@mui/icons-material` 6, `@emotion/react`, `@emotion/styled`.
+`@mui/x-date-pickers` 7 is only needed if you use the filter row with `date` / `time` / `datetime` filters.
 
-```
-import { MosaicDataTable, useGridPlugins, CustomBodyCellContentRenderPlugin} from 'mosaic-data-table';
+## Quick start
+
+```tsx
+import { MosaicDataTable, useGridPlugins, CustomBodyCellContentRenderPlugin, ColumnDef } from 'mosaic-data-table';
+
+const headCells: ColumnDef[] = [
+    { id: 'id',   header: 'ID',   width: 80,  cell: (row) => row.id },
+    { id: 'name', header: 'Name', width: 200, cell: (row) => row.name },
+];
+
+const items = [
+    { id: 1, name: 'John Doe' },
+    { id: 2, name: 'Jane Doe' },
+];
 
 function MyTable() {
+    const gridPlugins = useGridPlugins(
+        CustomBodyCellContentRenderPlugin, // renders each column's `cell` function
+    );
 
-  const headCells = [{
-      id: 'id',
-      header: 'ID',
-      cell: (row: any) => row.id,
-  },{
-      id: 'name',
-      header: 'Name',
-      cell: (row: any) => row.name,
-  }];
-
-
-  const items = [{
-      id: 1,
-      name: 'John Doe'
-  },{
-      id: 2,
-      name: 'Jane Doe'
-  }]
-
-  const gridPlugins = useGridPlugins(
-    CustomBodyCellContentRenderPlugin // process the 'render' function
-  );
-
-  return (
-    <MosaicDataTable
-      plugins={gridPlugins}
-      headCells={headCells}
-      items={items}
-    />
-  );
+    return (
+        <MosaicDataTable
+            plugins={gridPlugins}
+            headCells={headCells}
+            items={items}
+        />
+    );
 }
 ```
 
-## Built-in Plugins
+`CustomBodyCellContentRenderPlugin` is what executes the `cell` function of your columns — include it (first) in virtually every table.
 
-Plugins can be combined to add specific functionality to your table. The order of plugins matters as they are applied sequentially.
+## Core concepts
 
-- CustomBodyCellContentRenderPlugin
+### `<MosaicDataTable>` props
 
-    Enables custom cell content rendering
+| Prop | Type | Description |
+|---|---|---|
+| `headCells` | `ColumnDef[]` | Column definitions (see below) |
+| `items` | `T[] \| null` | Row data. `null` renders no body rows — useful together with `SkeletonLoadingPlugin` while loading |
+| `plugins` | `MosaicDataTablePlugin[]` | The features you opt into |
+| `caption` | `string` | Hidden table caption, for accessibility |
+| …rest | `BoxProps` | Everything else (`sx`, `className`, …) is forwarded to the root container |
 
-    **Note:** In future versions, alternative rendering methods will be available, such as automatic value retrieval based on cell ID and smart content type detection. For now, this plugin is required and must be included first in the plugins list.
+### Column definition (`ColumnDef`)
 
-- FilterRowPlugin
+| Field | Type | Description |
+|---|---|---|
+| `id` | `string` | Unique column id. Also the key used by filter/summary/highlight plugins |
+| `header` | `string \| () => string \| ReactNode` | Header content |
+| `cell` | `(row) => ReactNode` | Cell content (rendered by `CustomBodyCellContentRenderPlugin`) |
+| `width` | `number` | Column width in px. Strongly recommended for pinned columns (offsets are computed from it; defaults to 40) |
+| `visible` | `boolean` | Default `true`. Combine with `useResponsiveHeadCellVisible({ breakpoint, direction })` to hide columns responsively |
+| `hasSort` | `boolean` | Marks the column sortable (used by `ColumnSortPlugin`) |
+| `pin` | `'left' \| 'right' \| true \| PinProps` | Pin the column (used by `PinnedColumnsPlugin`). `true` pins on both sides; use `createResponsivePin()` for breakpoint-dependent pinning |
+| `highlight` | `boolean` | Highlight the column (used by `HighlightColumnPlugin`) |
 
-    Adds filter row
+### Plugins
 
-    ```
-    usePluginWithParams(FilterRowPlugin, {
-        visible?: boolean;
-        filterChanged: (filter: Filter) => void;
-        filterColumns: Record<string, ColumnDefFilter>;
-        key: string;
-        store: FilterRowStore;
-    })
-    ```   
+Plugins are plain objects; the two hooks below just keep their identity stable across renders:
 
-- SummaryRowPlugin
+```tsx
+const gridPlugins = useGridPlugins(
+    CustomBodyCellContentRenderPlugin,          // a static plugin object
+    usePluginWithParams(ColumnSortPlugin, {     // a plugin factory + params, memoized by param values
+        order, orderBy, onSort,
+    }),
+);
+```
 
-    Adds summary row. You can add as many summary rows as you want
+**Order matters.** Plugins are applied sequentially: column-list plugins add their system columns in order, and content-render plugins wrap each other's output. A good baseline order is the one used in the demo: content render → filter row → sort → summary → padding → highlight → selection → row detail → fill-space → actions → pinned columns → skeleton → empty state.
 
-    ```
-    usePluginWithParams(SummaryRowPlugin, {
-        visible?: boolean,
-        summaryColumns: Record<string, string | ReactNode | ((row: any) => string | ReactNode)>,
-        key: string
-    })
-    ```   
+Some plugins keep state in a small external store (`createRowSelectionStore()`, `createRowDetailStore()`, `createFilterRowStore()`). Create these once — `useMemo(() => createRowDetailStore(), [])` — and you can also drive them imperatively from outside the table (e.g. `rowDetailStore.open(id)`).
 
-- PaddingPlugin
+## Built-in plugins
 
-    Handles table cell padding
+### CustomBodyCellContentRenderPlugin
 
-- ColumnSortPlugin
+Renders each column's `cell(row)` function. No parameters — pass the object itself. Include it first.
 
-    Enables column sorting functionality
+### ColumnSortPlugin
 
-    ```
-    usePluginWithParams(ColumnSortPlugin, {
-        order: 'asc' | 'desc',
-        orderBy: string,
-        onSort: (sortBy: string, sortOrder: Order) => void
-    })
-    ```
-- RowSelectionPlugin
+Sort indicators + click handling for columns with `hasSort: true`. Sorting itself is up to you — react to `onSort`.
 
-    Adds row selection capabilities
+```tsx
+usePluginWithParams(ColumnSortPlugin, {
+    order: 'asc',                    // 'asc' | 'desc'
+    orderBy: 'name',                 // string | null
+    onSort: (sortBy, sortOrder) => { /* re-query / re-sort your items */ },
+})
+```
 
-    ```
-    usePluginWithParams(RowSelectionPlugin, {
-        visible?: boolean,
-        onGetRowId: (row: any) => any,
-        onSelectOne: (id: any) => void,
-        onDeselectOne: (id: any) => void,
-        rowSelectionStore: RowSelectionStore,
-    })
-    ```
+### FilterRowPlugin
 
-- RowDetailPlugin
+Adds a filter row under the header. Renders only while `visible` is `true`.
 
-    Enables Detail rows
+```tsx
+usePluginWithParams(FilterRowPlugin, {
+    visible: true,
+    key: 'filter_row',                               // unique key for this filter row
+    store: useMemo(() => createFilterRowStore(), []),
+    filterChanged: (filter) => { /* Record<columnId, { operator, value }> */ },
+    filterColumns: {
+        name: 'string',                              // shorthand: just the type
+        city: { type: 'string', ...DefaultStringFilterOptions },  // with operator menu
+        age:  { type: 'number', ...DefaultNumberDateFilterOptions },
+        country: {
+            type: 'select',
+            selectOptions: [{ value: 'AT', label: 'Austria' }, /* … */],
+        },
+        registered: 'date',                          // needs @mui/x-date-pickers
+    },
+})
+```
 
-    ```
-    usePluginWithParams(RowDetailPlugin, {
-        showExpanderButton: boolean,
-        onGetRowId: (row: any) => any,
-        rowDetailStore: RowDetailStore,
-        getExpansionNode: (row: any, params: any) => ReactNode
-    })
-    ```
+Filter types: `'string' | 'number' | 'boolean' | 'select' | 'date' | 'time' | 'datetime'`. Passing an object instead of the type string lets you add an operator menu (`operators`, `defaultOperator`) — `DefaultStringFilterOptions` and `DefaultNumberDateFilterOptions` are ready-made sets. Date/time filters require your app to be wrapped in a `LocalizationProvider` from `@mui/x-date-pickers`.
 
-- ColumnsFillRowSpacePlugin
-    Handles column spacing and layout
+### RowSelectionPlugin
 
-- RowActionsPlugin
+Adds a checkbox column (pinned left).
 
-    Adds action buttons/menu to rows
+```tsx
+usePluginWithParams(RowSelectionPlugin, {
+    rowSelectionStore: useMemo(() => createRowSelectionStore(), []),
+    onGetRowId: (row) => row.id,
+    onSelectOne: (id) => { /* … */ },
+    onDeselectOne: (id) => { /* … */ },
+    visible: true,                    // optional, default true
+})
+```
 
-    ```
-    usePluginWithParams(RowActionsPlugin, {
-        actions: Action[]
-    })
-    ```
+### RowDetailPlugin
 
-- HighlightColumnPlugin
+Expandable detail row per data row, with an expander column (pinned left).
 
-    Enables column highlighting
+```tsx
+const rowDetailStore = useMemo(() => createRowDetailStore(), []);
 
-    ```
-    usePluginWithParams(HighlightColumnPlugin, {
-        isColumnHighlighted: (headCellId: string) => boolean
-    })
-    ```
+usePluginWithParams(RowDetailPlugin, {
+    rowDetailStore,
+    onGetRowId: (row) => row.id,
+    getExpansionNode: (row, params) => <div>Details for {row.name}</div>,
+    showExpanderButton: true,         // optional, default true
+})
+```
 
-- HighlightRowPlugin
+The store can be driven from anywhere: `toggle(id)`, `open(id)`, `close(id)`, `setParams(id, params)` (opens the row and passes `params` to `getExpansionNode`), `clear()`.
 
-    Enables row highlighting
+### RowActionsPlugin
 
-    ```
-    usePluginWithParams(HighlightRowPlugin, {
-        isRowHighlighted: (row: any) => boolean
-    })
-    ```
+A `⋮` menu column (pinned right).
 
-- PinnedColumnsPlugin
+```tsx
+usePluginWithParams(RowActionsPlugin, {
+    actions: [
+        { id: 'edit',   render: (row) => <MenuItem key={`edit-${row.id}`}>Edit</MenuItem> },
+        { id: 'remove', render: (row) => <MenuItem key={`remove-${row.id}`}>Remove</MenuItem>,
+          isVisible: (row) => !row.readonly },
+    ],
+})
+```
 
-    Enables column pinning functionality
+### SummaryRowPlugin
 
+Extra row appended after the data rows. Add several by using different `key`s.
 
-- SkeletonLoadingPlugin
+```tsx
+usePluginWithParams(SummaryRowPlugin, {
+    key: 'totals',
+    summaryColumns: {
+        name: 'Total',
+        tokens: () => <b>{total}</b>,   // string | ReactNode | function
+    },
+})
+```
 
-    Adds loading state visualization
+### PinnedColumnsPlugin
 
-    ```
-    usePluginWithParams(SkeletonLoadingPlugin, {
-        isLoading: boolean,
-        rowsWhenEmpty?: number,
-        maxRowsWhenNotEmpty?: number
-    })
-    ```
+Makes columns with a `pin` definition sticky while the table scrolls horizontally. No parameters:
 
-- EmptyDataPlugin
+```tsx
+usePluginWithParams(PinnedColumnsPlugin, {})
+```
 
-    Handles empty state display
+```tsx
+// in your headCells:
+{ id: 'name',   pin: 'left',  width: 200, /* … */ }          // always pinned
+{ id: 'tokens', pin: createResponsivePin(true, 'lg', 'up'),  // pinned on both sides at ≥ lg
+  width: 100, /* … */ }
+```
 
-    ```
-    usePluginWithParams(EmptyDataPlugin, {
-        content?: ReactNode
-    })
-    ```
+`createResponsivePin(pin, breakpoint, direction)` activates the pin only when the breakpoint matches (`direction` `'up' | 'down'`, default `'down'`). Give pinned columns an explicit `width` — sticky offsets are computed from it.
 
-- EventsPlugin
+### HighlightColumnPlugin / HighlightRowPlugin
 
-    Handles data table events (just onClick for now)
+```tsx
+usePluginWithParams(HighlightColumnPlugin, {
+    isColumnHighlighted: (headCellId) => headCellId === 'role',
+})
+// columns with `highlight: true` in their ColumnDef are highlighted too
 
-    ```
-    usePluginWithParams(EventsPlugin, {
-        tableOnClick?: (event: React.MouseEvent<HTMLTableElement>) => void,
-        bodyOnClick?: (event: React.MouseEvent<HTMLTableSectionElement>) => void,
-        bodyRowOnClick?: (event: React.MouseEvent<HTMLTableBodyRowElement>) => void,
-        bodyRowCellOnClick?: (event: React.MouseEvent<HTMLTableBodyCellElement>) => void,
-        headOnClick?: (event: React.MouseEvent<HTMLTableSectionElement>) => void,
-        headRowOnClick?: (event: React.MouseEvent<HTMLTableRowElement>) => void,
-        headRowCellOnClick?: (event: React.MouseEvent<HTMLTableHeadCellElement>) => void,
-    })
-    ```
+usePluginWithParams(HighlightRowPlugin, {
+    isRowHighlighted: (row) => row.status === 'Inactive',
+})
+```
 
-## Make your own plugins
+### SkeletonLoadingPlugin
 
--  To create a plugin, implement one or more of these interfaces. Each plugin can combine multiple functionalities by implementing multiple interfaces. For example, a plugin can implement both MosaicDataTableBodyRowStylePlugin and MosaicDataTableBodyCellStylePlugin to provide comprehensive row and cell styling. 
+Replaces the body with skeleton rows while loading (and temporarily unpins columns so the skeleton spans cleanly).
 
-* You can refer to the built-in plugins in the source code at: https://github.com/GoLabra/MosaicDataTable/tree/main/packages/mosaic-data-table/plugins
-     
-     ```
-     Example plugin:
-     export const RedCellPlugin: MosaicDataTableBodyCellStylePlugin  =  {
-        scope: 'body-cell-style',
-        getBodyCellStyle(headCell: ColumnDef<any>, row: any, gridApi: GridApi): SxProps<Theme> {
-            return { backgroundColor: '#ff000070 !important' };
-        }
-    }
-     ```
-    
+```tsx
+usePluginWithParams(SkeletonLoadingPlugin, {
+    isLoading,
+    rowsWhenEmpty: 5,          // skeleton rows when there is no previous data
+    maxRowsWhenNotEmpty: 10,   // cap when re-loading over existing data
+})
+```
 
-Plugin Interfaces for MosaicDataTable
- 
- * MosaicDataTableGridColumnsPlugin - Modifies or filters the columns displayed in the grid
-    
-    scope: 'grid-columns'
- 
- * MosaicDataTableBodyRenderPlugin - Custom rendering of the entire table body
-    
-    scope: 'body-render'
- 
- * MosaicDataTableHeadRowRenderPlugin - Custom rendering of header row
-  
-    scope: 'head-row-render'
- 
- * MosaicDataTableBodyRowRenderPlugin - Custom rendering of body rows
-    
-    scope: 'body-row-render'
- 
- * MosaicDataTableHeadCellRenderPlugin - Custom rendering of header cells
-    
-    scope: 'head-cell-render'
- 
- * MosaicDataTableBodyCellRenderPlugin - Custom rendering of body cells
-    
-    scope: 'body-cell-render'
- 
- * MosaicDataTableHeadCellContentRenderPlugin - Custom rendering of header cell content
-    
-    scope: 'head-cell-content-render'
- 
- * MosaicDataTableBodyCellContentRenderPlugin - Custom rendering of body cell content
-    
-    scope: 'body-cell-content-render'
- 
- * MosaicDataTableHeadRowStylePlugin - Custom styling for header rows
-    
-    scope: 'head-row-style'
- 
- * MosaicDataTableBodyRowStylePlugin - Custom styling for body rows
-    
-    scope: 'body-row-style'
- 
- * MosaicDataTableHeadCellStylePlugin - Custom styling for header cells
-    
-    scope: 'head-cell-style'
- 
- * MosaicDataTableBodyCellStylePlugin - Custom styling for body cells
-    
-    scope: 'body-cell-style'
- 
- * MosaicDataTableHeadExtraRowStartPlugin - Add content before header rows
-    
-    scope: 'head-extra-row-start'
- 
- * MosaicDataTableHeadExtraRowEndPlugin - Add content after header rows
-    
-    scope: 'head-extra-row-end'
- 
- * MosaicDataTableBodyExtraRowStartPlugin - Add content before body rows
-    
-    scope: 'body-extra-row-start'
- 
- * MosaicDataTableBodyExtraRowEndPlugin - Add content after body rows
-    
-    scope: 'body-extra-row-end'
+### EmptyDataPlugin
 
- * MosaicDataTablePropsPlugin
+Shown when `items` is an empty array (not when it is `null`).
 
-    scope: 'table-props'
-    
- * MosaicDataTableBodyPropsPlugin
+```tsx
+usePluginWithParams(EmptyDataPlugin, { content: 'Wow, such empty!' })
+```
 
-    scope: 'body-props'
-    
- * MosaicDataTableBodyRowPropsPlugin
+### PaddingPlugin
 
-    scope: 'body-row-props'
-    
- * MosaicDataTableBodyRowCellPropsPlugin
+Default cell padding, skipping the system columns.
 
-    scope: 'body-row-cell-props'
+```tsx
+usePluginWithParams(PaddingPlugin, {
+    skipCellHeads: ['sys_expansion', 'sys_selection', 'sys_actions'], // default
+})
+```
 
- * MosaicDataTableHeadPropsPlugin
+### ColumnsFillRowSpacePlugin
 
-    scope: 'head-props'
-    
- * MosaicDataTableHeadRowPropsPlugin
+Appends an invisible flexible column so fixed-width columns don't stretch — keeps right-pinned action columns at the table edge. Pass the object itself, no parameters.
 
-    scope: 'head-row-props'
-    
- * MosaicDataTableHeadRowCellPropsPlugin
+### HideHeaderPlugin
 
-    scope: 'head-row-cell-props'
-     
+Collapses the header row (it stays in the layout for column sizing). Pass the object itself, no parameters.
+
+### EventsPlugin
+
+Click handlers for every part of the table. Row/cell handlers receive the `row` / `columnDef` on `event.currentTarget`.
+
+```tsx
+usePluginWithParams(EventsPlugin, {
+    bodyRowOnClick: (event) => console.log(event.currentTarget.row),
+    bodyRowCellOnClick: (event) => console.log(event.currentTarget.columnDef, event.currentTarget.row),
+    // also: tableOnClick, bodyOnClick, headOnClick, headRowOnClick, headRowCellOnClick
+})
+```
+
+## Theming
+
+The table reads its colors from CSS variables, derived from your MUI palette (works out of the box with MUI's CSS theme variables — `createTheme({ cssVariables: true })`):
+
+```css
+--mui-palette-MosaicDataTable-background   /* cell background */
+--mui-palette-MosaicDataTable-highlight    /* highlighted rows/columns */
+--mui-palette-MosaicDataTable-rowHover     /* row hover */
+--mui-palette-MosaicDataTable-extraRow     /* filter/summary rows */
+```
+
+Override any of them globally or per-table to restyle. The styled roots (`MosaicDataTableRoot`, `MosaicDataTableRowRoot`, `MosaicDataTableCellRoot`, …) are exported as well.
+
+## Writing your own plugin
+
+A plugin is an object with a `scope` (one or several hook points) and the matching functions. Each function receives a single props object.
+
+```tsx
+import { MosaicDataTableBodyCellStylePlugin } from 'mosaic-data-table';
+
+export const RedCellPlugin: MosaicDataTableBodyCellStylePlugin = {
+    scope: 'body-cell-style',
+    getBodyCellStyle: ({ headcell, row, gridApi }) => {
+        return { backgroundColor: '#ff000070' };
+    },
+};
+```
+
+A plugin can implement several scopes at once — for example `RowSelectionPlugin` is both a `grid-columns` plugin (adds the checkbox column) and a `body-cell-content-render` plugin (renders the checkbox):
+
+```tsx
+scope: ['grid-columns', 'body-cell-content-render'] as const
+```
+
+Content-render plugins receive the output of the previous plugin as `children` — return `children` untouched for cells you don't handle, so the chain keeps working.
+
+### Available hook points
+
+| Scope | Interface | Purpose |
+|---|---|---|
+| `grid-columns` | `MosaicDataTableGridColumnsPlugin` | Add / remove / transform columns |
+| `body-render` | `MosaicDataTableBodyRenderPlugin` | Replace the whole table body |
+| `head-row-render` / `body-row-render` | `…HeadRowRenderPlugin` / `…BodyRowRenderPlugin` | Replace a header / body row |
+| `head-cell-render` / `body-cell-render` | `…HeadCellRenderPlugin` / `…BodyCellRenderPlugin` | Replace a header / body cell |
+| `head-cell-content-render` / `body-cell-content-render` | `…HeadCellContentRenderPlugin` / `…BodyCellContentRenderPlugin` | Wrap / provide cell content (chained through `children`) |
+| `head-row-style` / `body-row-style` | `…HeadRowStylePlugin` / `…BodyRowStylePlugin` | `sx` for rows |
+| `head-cell-style` / `body-cell-style` | `…HeadCellStylePlugin` / `…BodyCellStylePlugin` | `sx` for cells |
+| `head-extra-row-start` / `head-extra-row-end` | `…HeadExtraRowStartPlugin` / `…HeadExtraRowEndPlugin` | Extra rows around the header row (e.g. filter row) |
+| `body-extra-row-start` / `body-extra-row-end` | `…BodyExtraRowStartPlugin` / `…BodyExtraRowEndPlugin` | Extra rows around the data rows (e.g. summary row) |
+| `table-props` / `body-props` / `head-props` | `…PropsPlugin` / `…BodyPropsPlugin` / `…HeadPropsPlugin` | Extra props on `<Table>` / `<TableBody>` / `<TableHead>` |
+| `body-row-props` / `body-row-cell-props` | `…BodyRowPropsPlugin` / `…BodyRowCellPropsPlugin` | Extra props on body rows / cells |
+| `head-row-props` / `head-row-cell-props` | `…HeadRowPropsPlugin` / `…HeadRowCellPropsPlugin` | Extra props on header rows / cells |
+
+The [built-in plugins](https://github.com/GoLabra/MosaicDataTable/tree/main/packages/mosaic-data-table/plugins) are the best reference implementations. Column-scoped content plugins can also set `renderBodyCellContentColumnScope` / `renderHeadCellContentColumnScope` to limit which columns they run for.
+
+## Notes
+
+- `PaddingPluggin` and `SkeleonRows` (old misspelled export names) still work but are deprecated — use `PaddingPlugin` and `SkeletonRows`.
+- Row identity: several plugins take `onGetRowId` — give them a stable id from your data.
+
+## License
+
+MIT

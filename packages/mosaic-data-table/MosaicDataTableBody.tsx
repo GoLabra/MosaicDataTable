@@ -2,7 +2,7 @@ import { TableBody, TableBodyProps } from "@mui/material";
 import React, { useCallback, useMemo } from "react";
 import { MosaicDataTableBodyRow } from "./MosaicDataTableBodyRow";
 import { ColumnDef, GridApi, MosaicDataTableBodyPropsPlugin } from "./types/table-types";
-import { hash } from "./util/hash-functinon";
+import { hash } from "./util/hash-function";
 
 interface MosaicDataTableBodyProps<T> {
     columns: ColumnDef<T>[];

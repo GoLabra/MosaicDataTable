@@ -1,5 +1,6 @@
-import { BoxProps, ComponentsOverrides, ComponentsProps, ComponentsVariants, SxProps, TableBodyProps, TableHeadProps, TableProps, TableRowProps, Theme } from '@mui/material'
-import { ReactNode } from 'react'
+import { Breakpoint, SxProps, TableBodyProps, TableCellProps, TableHeadProps, TableProps, TableRowProps, Theme } from '@mui/material'
+import { HTMLAttributes, MutableRefObject, ReactElement, ReactNode } from 'react'
+import type { MemoStore } from '../util/MemoStore'
 
 export type Listener = () => void;
 
@@ -9,7 +10,7 @@ export interface Pagination {
     count: number
 }
 
-export interface MosaicDataTableProps<T = any> extends HTMLAttributes {
+export interface MosaicDataTableProps<T = any> extends HTMLAttributes<HTMLDivElement> {
     caption?: string;
     items: T[] | null;
     headCells: ColumnDef<T>[];
@@ -18,7 +19,7 @@ export interface MosaicDataTableProps<T = any> extends HTMLAttributes {
 
 export interface EnhancedTableProps<T = any> {
     headCells: ColumnDef<T>[]
-    gridApi: React.MutableRefObject<GridApi>;
+    gridApi: MutableRefObject<GridApi>;
     caller: string;
     sx?: SxProps<Theme>
 }
@@ -31,9 +32,10 @@ export interface PinProps {
 
 export interface ColumnDef<T = any> {
     id: string,
-    header: string | (() => string | ReactNode), 
+    header: string | (() => string | ReactNode),
     width?: number
-    visible?: boolean = true;
+    /** @default true */
+    visible?: boolean;
 
     //plugin needed
     highlight?: boolean;
@@ -49,41 +51,43 @@ export interface Action<T = any> {
 }
 
 export interface MosaicDataTablePlugin {
-    scope: string | Array<string>;
+    scope: string | ReadonlyArray<string>;
     onInit?: (gridApi: GridApi) => void;
     displayName?: string;
 }
 
-type ArrayWithRequired<T extends string> = [T, ...string[]] | [...string[], T] | [...string[], T, ...string[]];
+// A scope array that should include T. TypeScript cannot enforce "contains T at any
+// position" for tuples, so this documents intent; filterGridPlugins checks it at runtime.
+type ArrayWithRequired<T extends string> = readonly (T | string)[];
 
 export interface MosaicDataTableGridColumnsPlugin extends MosaicDataTablePlugin {
     scope: 'grid-columns' | ArrayWithRequired<'grid-columns'>;
-    getColumns?: (props: {headCells: Array<HeadCell<any>>, memoStore: MemoStore}) => Array<HeadCell<any>>;
+    getColumns?: (props: {headCells: Array<ColumnDef<any>>, memoStore: MemoStore}) => Array<ColumnDef<any>>;
 }
 
 export interface MosaicDataTableBodyRenderPlugin extends MosaicDataTablePlugin {
     scope: 'body-render' | ArrayWithRequired<'body-render'>;
-    renderBody: (props: {headCells: Array<HeadCell<any>>, rows: any[] | null, gridApi: GridApi, props: TableBodyProps, children?: ReactNode}) => ReactElement;
+    renderBody: (props: {headCells: Array<ColumnDef<any>>, rows: any[] | null, gridApi: GridApi, props: TableBodyProps, children?: ReactNode}) => ReactElement | null;
 }
 
 export interface MosaicDataTableHeadRowRenderPlugin extends MosaicDataTablePlugin {
     scope: 'head-row-render' | ArrayWithRequired<'head-row-render'>;
-    renderHeadRow?: (props: {gridApi: GridApi, caller: string, props: TableRowProps, sx: SxProps<Theme>, children?: ReactNode}) => ReactElement;
+    renderHeadRow?: (props: {gridApi: GridApi, caller: string, props: TableRowProps, sx: SxProps<Theme>, children?: ReactNode}) => ReactElement | null;
 }
 
 export interface MosaicDataTableBodyRowRenderPlugin extends MosaicDataTablePlugin {
     scope: 'body-row-render' | ArrayWithRequired<'body-row-render'>;
-    renderBodyRow?: (props: {row: any, gridApi: GridApi, props: TableRowProps, sx: SxProps<Theme>, children?: ReactNode}) => ReactElement;
+    renderBodyRow?: (props: {row: any, gridApi: GridApi, props: TableRowProps, sx: SxProps<Theme>, children?: ReactNode}) => ReactElement | null;
 }
 
 export interface MosaicDataTableHeadCellRenderPlugin extends MosaicDataTablePlugin {
     scope: 'head-cell-render' | ArrayWithRequired<'head-cell-render'>;
-    renderHeadCell?: (props: {headcell: ColumnDef<any>, gridApi: GridApi, caller: string, props: TableCellProps, sx: SxProps<Theme>, children?: ReactNode, cellProps?: TableCellProps}) => ReactElement;
+    renderHeadCell?: (props: {headcell: ColumnDef<any>, gridApi: GridApi, caller: string, props: TableCellProps, sx: SxProps<Theme>, children?: ReactNode, cellProps?: TableCellProps}) => ReactElement | null;
 }
 
 export interface MosaicDataTableBodyCellRenderPlugin extends MosaicDataTablePlugin {
     scope: 'body-cell-render' | ArrayWithRequired<'body-cell-render'>;
-    renderBodyCell?: (props: {headcell: ColumnDef<any>, row: any, rowId: string, gridApi: GridApi, props: TableCellProps, sx: SxProps<Theme>, children?: ReactNode, cellProps?: TableCellProps}) => ReactElement;
+    renderBodyCell?: (props: {headcell: ColumnDef<any>, row: any, rowId: string, gridApi: GridApi, props: TableCellProps, sx: SxProps<Theme>, children?: ReactNode, cellProps?: TableCellProps}) => ReactElement | null;
 }
 
 export interface MosaicDataTableHeadCellContentRenderPlugin extends MosaicDataTablePlugin {

@@ -37,19 +37,19 @@ export const SkeletonLoadingPlugin = ({
 			const rowsNumber = rows?.length ?? 0;
  
             return <TableBody>
-                {isLoading && (<SkeleonRows columns={headCells.length} rows={ rowsNumber === 0 ? rowsWhenEmpty : Math.min(rowsNumber, maxRowsWhenNotEmpty ?? rowsNumber)} />)}
+                {isLoading && (<SkeletonRows columns={headCells.length} rows={ rowsNumber === 0 ? rowsWhenEmpty : Math.min(rowsNumber, maxRowsWhenNotEmpty ?? rowsNumber)} />)}
             </TableBody>
         }
     }
 }
 
 
-interface SkeleonRowsProps {
+interface SkeletonRowsProps {
     columns: number;
     rows: number;
     cellHeight?: number | null;
 }
-export const SkeleonRows = (props: SkeleonRowsProps) => {
+export const SkeletonRows = (props: SkeletonRowsProps) => {
 
     const { columns, rows, cellHeight } = props;
 
@@ -71,3 +71,6 @@ export const SkeleonRows = (props: SkeleonRowsProps) => {
         ))
     )
 }
+
+/** @deprecated Use {@link SkeletonRows} instead (typo fixed). */
+export const SkeleonRows = SkeletonRows;

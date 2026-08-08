@@ -1,7 +1,7 @@
 'use client';
 
 import { Box, Button, ListItemIcon, MenuItem, Typography } from '@mui/material';
-import { CustomBodyCellContentRenderPlugin, ColumnDef, usePluginWithParams, MosaicDataTable, PaddingPluggin, RowActionsPlugin, RowDetailPlugin, useGridPlugins, Action, AbsoluteHeightContainer, createRowDetailStore } from 'mosaic-data-table';
+import { CustomBodyCellContentRenderPlugin, ColumnDef, usePluginWithParams, MosaicDataTable, PaddingPlugin, RowActionsPlugin, RowDetailPlugin, useGridPlugins, Action, AbsoluteHeightContainer, createRowDetailStore } from 'mosaic-data-table';
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import { useCallback, useMemo } from 'react';
@@ -60,7 +60,7 @@ export const RowExpansionTable = () => {
         CustomBodyCellContentRenderPlugin,
 
         // add padding to the table cells
-        usePluginWithParams(PaddingPluggin, {}),
+        usePluginWithParams(PaddingPlugin, {}),
 
         // add actions column
         usePluginWithParams(RowActionsPlugin, {

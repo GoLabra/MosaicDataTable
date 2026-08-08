@@ -8,7 +8,6 @@ import { MosaicDataTableBodyRowCell } from "./MosaicDataTableBodyRowCell";
 
 
 export function MosaicDataTableBodyRow<T>(props: {
-    key: string;
     row: T | any;
     rowId: string;
     headCells: ColumnDef<T>[];
@@ -71,10 +70,9 @@ export function MosaicDataTableBodyRow<T>(props: {
 
         // Default row rendering
         return (
-            <MosaicDataTableRowRoot 
-                key={row} 
-                hover 
-                tabIndex={-1} 
+            <MosaicDataTableRowRoot
+                hover
+                tabIndex={-1}
                 sx={getRowStyle} 
                 {...bodyRowPropsPlugin}
             >

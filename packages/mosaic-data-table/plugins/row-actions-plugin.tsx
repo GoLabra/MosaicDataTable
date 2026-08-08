@@ -3,9 +3,9 @@ import { Action, GridApi, ColumnDef, MosaicDataTableBodyCellContentRenderPlugin,
 import MoreVertIcon from '@mui/icons-material/MoreVert'
 import { Box, IconButton, Menu } from "@mui/material";
 
-const sys_actions = {
+const sys_actions: ColumnDef = {
     id: 'sys_actions',
-    label: '',
+    header: '',
     width: 46,
     pin: 'right',
 };

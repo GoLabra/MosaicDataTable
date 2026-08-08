@@ -2,9 +2,9 @@ import { ReactNode, useSyncExternalStore } from "react";
 import { GridApi, ColumnDef, MosaicDataTableBodyCellContentRenderPlugin, MosaicDataTableGridColumnsPlugin, Listener } from "../types/table-types";
 import { Box, Checkbox } from "@mui/material";
 
-const sys_selection_column = {
+const sys_selection_column: ColumnDef = {
     id: 'sys_selection',
-    label: '',
+    header: '',
     width: 46,
     pin: 'left'
 };

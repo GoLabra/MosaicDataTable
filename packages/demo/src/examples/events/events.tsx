@@ -1,7 +1,7 @@
 'use client';
 
 import { Box, ListItemIcon, MenuItem, Typography } from '@mui/material';
-import { CustomBodyCellContentRenderPlugin, ColumnDef, usePluginWithParams, MosaicDataTable, PaddingPluggin, RowActionsPlugin, useGridPlugins, Action, HighlightRowPlugin, EventsPlugin } from 'mosaic-data-table';
+import { CustomBodyCellContentRenderPlugin, ColumnDef, usePluginWithParams, MosaicDataTable, PaddingPlugin, RowActionsPlugin, useGridPlugins, Action, HighlightRowPlugin, EventsPlugin } from 'mosaic-data-table';
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import { useMemo } from 'react';
@@ -47,7 +47,7 @@ export const EventsTable = () => {
         CustomBodyCellContentRenderPlugin,
 
         // add padding to the table cells
-        usePluginWithParams(PaddingPluggin, {}),
+        usePluginWithParams(PaddingPlugin, {}),
 
         // add actions column
         usePluginWithParams(RowActionsPlugin, {

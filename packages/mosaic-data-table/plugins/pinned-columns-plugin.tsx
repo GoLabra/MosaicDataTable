@@ -1,6 +1,6 @@
 import { ReactNode, useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { ColumnDef, Listener, MosaicDataTableBodyCellRenderPlugin, MosaicDataTableHeadCellRenderPlugin, PinProps } from "../types/table-types";
-import { TableCellProps } from "@mui/material";
+import { Breakpoint, TableCellProps } from "@mui/material";
 import { SxProps, Theme, useTheme } from "@mui/material/styles";
 import { MosaicDataTableCellRoot } from "../style";
 import { createMediaQueryListManager, MatchesSnapshot } from "../util/createMediaQueryListManager";
@@ -90,14 +90,14 @@ export const createResponsivePin = (pin: PinProps["pin"], responsiveBreakpoint: 
 }
 
 
-export type MatchesSnapshotMap = Map<string, boolean>
+export type MatchesSnapshotMap = Map<string | number, boolean>
 
 export type RegisteredColumn = {
 	id: string;
 	width: number;
 	pin: PinProps | PinProps["pin"];
 	mediaQuery?: string;
-	mediaAlias?: string;
+	mediaAlias?: Breakpoint | number;
 }
 
 export function useMediaQueryStore(store: ReturnType<typeof responsiveColumnStore>, column: ColumnDef<any>, columnOrder: string[]) {
@@ -166,7 +166,7 @@ export function responsiveColumnStore(initialQueries: string[] = []) {
 
 	let pinnedColumns = new Map<string, RegisteredColumn>();
 	let pinnedColumnsProps = new Map<string, {}>();
-	let mediaAlias = new Map<string, string>();
+	let mediaAlias = new Map<string, Breakpoint | number>();
 	const listenersByKey = new Map<string, Set<Listener>>();
 
 	// Reference counting. A column id is shared by many PinnedCell instances (head cell +
@@ -198,7 +198,7 @@ export function responsiveColumnStore(initialQueries: string[] = []) {
 	}, initialQueries);
 
 	const getAliasSnapshot = (snap: MatchesSnapshot) => {
-		const snapshot = new Map<string, boolean>();
+		const snapshot = new Map<string | number, boolean>();
 		for (const mediaKey of Object.keys(snap)) {
 			const media = snap[mediaKey];
 
@@ -437,6 +437,10 @@ export const getPinnedStatus = (snapshot: MatchesSnapshotMap, pin?: PinProps | P
 		typeof pin === 'string'
 	) {
 		return pin;
+	}
+
+	if (pin.responsiveBreakpoint == null) {
+		return undefined;
 	}
 
 	const isPinned = snapshot.get(pin.responsiveBreakpoint);

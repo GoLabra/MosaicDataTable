@@ -1,7 +1,7 @@
 'use client';
 
 import { Box, ListItemIcon, MenuItem, Typography } from '@mui/material';
-import { CustomBodyCellContentRenderPlugin, ColumnDef, usePluginWithParams, MosaicDataTable, PaddingPluggin, RowActionsPlugin, useGridPlugins, Action } from 'mosaic-data-table';
+import { CustomBodyCellContentRenderPlugin, ColumnDef, usePluginWithParams, MosaicDataTable, PaddingPlugin, RowActionsPlugin, useGridPlugins, Action } from 'mosaic-data-table';
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import { RedCellPlugin } from './plugins/red-cell-plugin';
@@ -50,7 +50,7 @@ export const CustomPluginTable = () => {
         CustomBodyCellContentRenderPlugin,
 
         // add padding to the table cells
-        usePluginWithParams(PaddingPluggin, {}),
+        usePluginWithParams(PaddingPlugin, {}),
 
         // add actions column
         usePluginWithParams(RowActionsPlugin, {

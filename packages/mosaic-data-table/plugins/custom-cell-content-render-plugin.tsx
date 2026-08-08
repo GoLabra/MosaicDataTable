@@ -11,7 +11,7 @@ export const CustomBodyCellContentRenderPlugin: MosaicDataTableBodyCellContentRe
             return null;
         }
 
-        const value = gridApi.memoStore.memoFunction(`colum-content-${headcell.id}-${rowId}`, (colDef: (row: any) => ReactNode | undefined, row: any) => (
+        const value = gridApi.memoStore.memoFunction(`colum-content-${headcell.id}-${rowId}`, (colDef: ((row: any) => ReactNode) | undefined, row: any) => (
 			<Box className="MosaicDataTable-cell-data">
 				{colDef?.(row)}
 			</Box>
