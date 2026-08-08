@@ -42,12 +42,9 @@ export class MemoStore {
             }
 
             const newResult = fn?.(...args);
-            this.store = {
-                ...this.store,
-                [key]: {
-                    lastArgs: args,
-                    result: newResult
-                }
+            this.store[key] = {
+                lastArgs: args,
+                result: newResult
             };
             return newResult;
         }

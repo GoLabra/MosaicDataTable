@@ -5,6 +5,9 @@ import { SxProps, Theme, useTheme } from "@mui/material/styles";
 import { MosaicDataTableCellRoot } from "../style";
 import { createMediaQueryListManager, MatchesSnapshot } from "../util/createMediaQueryListManager";
 
+// Fallback width used both for rendering and for sticky offset math when a pinned column has no width
+const DEFAULT_PINNED_COLUMN_WIDTH = 40;
+
 export const PinnedColumnsPlugin = (): MosaicDataTableBodyCellRenderPlugin & MosaicDataTableHeadCellRenderPlugin => {
 
 	const mediaQueryStore = responsiveColumnStore();
@@ -70,8 +73,8 @@ const PinnedCell = (props: PinnedCellProps) => {
 	return <MosaicDataTableCellRoot key={props.headCell.id} {...props.cellProps} sx={{
 		...pinProps,
 		backgroundColor: 'var(--mui-palette-MosaicDataTable-background)',
-		width: props.headCell.width ?? '40px',
-		minWidth: props.headCell.width ?? '40px',
+		width: props.headCell.width ?? DEFAULT_PINNED_COLUMN_WIDTH,
+		minWidth: props.headCell.width ?? DEFAULT_PINNED_COLUMN_WIDTH,
 
 		...props.sx,
 		...props.props
@@ -141,8 +144,14 @@ export function useMediaQueryStore(store: ReturnType<typeof responsiveColumnStor
 	}, [registeredColumn]);
 
 	useEffect(() => {
+		// Many PinnedCell instances share one column id (head cell + one per body row).
+		// attach/detach reference-count the instances so the column registration is only
+		// released when the LAST instance unmounts (a single row remount must not drop it).
+		// attachInstance also re-registers after a StrictMode-style remount, where the
+		// cleanup below has already removed the column and no render follows to restore it.
+		store.attachInstance(registeredColumn, columnOrder);
 		return () => {
-			store.remove(column.id);
+			store.detachInstance(registeredColumn.id);
 		}
 	}, []);
 
@@ -159,6 +168,14 @@ export function responsiveColumnStore(initialQueries: string[] = []) {
 	let pinnedColumnsProps = new Map<string, {}>();
 	let mediaAlias = new Map<string, string>();
 	const listenersByKey = new Map<string, Set<Listener>>();
+
+	// Reference counting. A column id is shared by many PinnedCell instances (head cell +
+	// one per body row), and a media query can be shared by several columns. The column
+	// registration is released only when its last instance detaches, and the matchMedia
+	// listener only when the last column using that query is removed.
+	const instanceCountByColumnId = new Map<string, number>();
+	const queryByColumnId = new Map<string, string>();
+	const columnIdsByQuery = new Map<string, Set<string>>();
 
 	const notifyAll = () => {
 		for (const listeners of listenersByKey.values()) {
@@ -236,9 +253,43 @@ export function responsiveColumnStore(initialQueries: string[] = []) {
 		processProps(snapshot);
 	}
 
+	const trackColumnQuery = (columnId: string, query: string) => {
+		const previousQuery = queryByColumnId.get(columnId);
+		if (previousQuery === query) {
+			return;
+		}
+
+		if (previousQuery) {
+			releaseColumnQuery(columnId, previousQuery);
+		}
+
+		queryByColumnId.set(columnId, query);
+		let ids = columnIdsByQuery.get(query);
+		if (!ids) {
+			ids = new Set();
+			columnIdsByQuery.set(query, ids);
+		}
+		ids.add(columnId);
+	}
+
+	const releaseColumnQuery = (columnId: string, query: string) => {
+		const ids = columnIdsByQuery.get(query);
+		if (!ids) {
+			return;
+		}
+
+		ids.delete(columnId);
+		if (ids.size === 0) {
+			columnIdsByQuery.delete(query);
+			// last column using this media query
+			mgr.remove(query);
+		}
+	}
+
 	const registerForResponsiveChanges = (column: RegisteredColumn) => {
 
 		if (column.mediaQuery) {
+			trackColumnQuery(column.id, column.mediaQuery);
 			mediaAlias.set(column.mediaQuery, column.mediaAlias!);
 			mgr.add(column.mediaQuery);
 		}
@@ -278,19 +329,40 @@ export function responsiveColumnStore(initialQueries: string[] = []) {
 
 	const remove = (id: string) => {
 		const column = pinnedColumns.get(id);
-		if (!column) {
+		if (column) {
+			pinnedColumns.delete(id);
+
+			const snapshot = getAliasSnapshot(mgr.snapshot);
+			processProps(snapshot);
+		}
+
+		// release the media query tracked by registerForResponsiveChanges; the matchMedia
+		// listener is only detached when no other column still uses the same query
+		const query = queryByColumnId.get(id);
+		if (!query) {
+			return;
+		}
+		queryByColumnId.delete(id);
+		releaseColumnQuery(id, query);
+	}
+
+	const attachInstance = (column: RegisteredColumn, columnOrder: string[]) => {
+		instanceCountByColumnId.set(column.id, (instanceCountByColumnId.get(column.id) ?? 0) + 1);
+
+		// no-op when the column is already registered (the common case, done during render);
+		// restores the registration when a previous detach removed it (e.g. StrictMode remount)
+		registerPinnedColumn(column, columnOrder);
+	}
+
+	const detachInstance = (id: string) => {
+		const count = (instanceCountByColumnId.get(id) ?? 0) - 1;
+		if (count > 0) {
+			instanceCountByColumnId.set(id, count);
 			return;
 		}
 
-		pinnedColumns.delete(id);
-
-		const snapshot = getAliasSnapshot(mgr.snapshot);
-		processProps(snapshot);
-
-		if (!column.mediaQuery) {
-			return;
-		}
-		mgr.remove(column.mediaQuery);
+		instanceCountByColumnId.delete(id);
+		remove(id);
 	}
 
 	return {
@@ -299,6 +371,8 @@ export function responsiveColumnStore(initialQueries: string[] = []) {
 		registerPinnedColumn,
 		registerForResponsiveChanges,
 		updateColumnOrder,
+		attachInstance,
+		detachInstance,
 		remove,
 		clear: mgr.clear,
 		list: mgr.list,
@@ -323,7 +397,7 @@ export const getColumnProps = (headCell: RegisteredColumn, headCells: Registered
 
 		const beforePins = leftPins.slice(0, leftPins.findIndex(col => col.id === headCell.id));
 
-		leftOffset = beforePins.reduce((acc, col) => acc + col.width!, 0);
+		leftOffset = beforePins.reduce((acc, col) => acc + (col.width ?? DEFAULT_PINNED_COLUMN_WIDTH), 0);
 	}
 
 	if (getPinnedStatus(snapshot, headCell.pin) === 'right' ||
@@ -337,7 +411,7 @@ export const getColumnProps = (headCell: RegisteredColumn, headCells: Registered
 		const beforePins = rightPins.slice(rightPins.findIndex(col => col.id === headCell.id) + 1)
 			.reverse();
 
-		rightOffset = beforePins.reduce((acc, col) => acc + col.width!, 0);
+		rightOffset = beforePins.reduce((acc, col) => acc + (col.width ?? DEFAULT_PINNED_COLUMN_WIDTH), 0);
 	}
 
 	const pinProps = (leftOffset != null || rightOffset != null) ? {
