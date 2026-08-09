@@ -1,40 +1,40 @@
 {
-    "name": "mosaic-data-table",
-    "version": "1.0.0",
-    "private": true,
-    "scripts": {
-        "dev": "npm run dev --workspace=mosaic-data-table-demo",
-        "deploy-demo": "npm run deploy --workspace=mosaic-data-table-demo",
-        "deploy-npm": "npm run deploy --workspace=mosaic-data-table",
-
-        "gh-lazy": "git add . && git commit -m \"Updates\" && git push",
-        "update-everything-i-am-lazy": "npm run deploy-demo && npm run deploy-npm && npm run gh-lazy"
-    },
-    "resolutions": {
-        "glob": "^10.5.0",
-        "@babel/runtime": "7.26.10",
-        "esbuild": "^0.27.2",
-        "brace-expansion": "^5.0.6",
-        "js-yaml": "^4.1.1",
-        "@eslint/plugin-kit": "^0.3.4",
-        "eslint": "^9.39.2",
-        "minimatch": "^10.0.1",
-        "postcss": "^8.5.15",
-        "@mui/system": "^6.5.0"
-    },
-    "overrides": {
-        "glob": "^10.5.0",
-        "@babel/runtime": "7.26.10",
-        "esbuild": "^0.27.2",
-        "brace-expansion": "^5.0.6",
-        "js-yaml": "^4.1.1",
-        "@eslint/plugin-kit": "^0.3.4",
-        "eslint": "^9.39.2",
-        "minimatch": "^10.0.1",
-        "postcss": "^8.5.15",
-        "@mui/system": "^6.5.0"
-	},
-    "workspaces": [
-      "packages/*"
-    ]
-  }
+  "name": "mosaic-data-table",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "npm run dev --workspace=mosaic-data-table-demo",
+    "deploy-demo": "npm run deploy --workspace=mosaic-data-table-demo",
+    "deploy-npm": "npm run deploy --workspace=mosaic-data-table",
+    "gh-lazy": "git add . && git commit -m \"Updates\" && git push",
+    "update-everything-i-am-lazy": "npm run deploy-demo && npm run deploy-npm && npm run gh-lazy"
+  },
+  "resolutions": {
+    "glob": "^10.5.0",
+    "@babel/runtime": "7.26.10",
+    "esbuild": "^0.28.1",
+    "brace-expansion": "^5.0.6",
+    "js-yaml": "^4.1.1",
+    "@eslint/plugin-kit": "^0.3.4",
+    "eslint": "^9.39.2",
+    "minimatch": "^10.0.1",
+    "postcss": "^8.5.23",
+    "@mui/system": "^6.5.0"
+  },
+  "overrides": {
+    "glob": "^10.5.0",
+    "@babel/runtime": "7.26.10",
+    "esbuild": "^0.28.1",
+    "brace-expansion": "^5.0.6",
+    "js-yaml": "^4.1.1",
+    "@eslint/plugin-kit": "^0.3.4",
+    "eslint": "^9.39.2",
+    "minimatch": "^10.0.1",
+    "postcss": "^8.5.23",
+    "@mui/system": "^6.5.0",
+    "sharp": "^0.35.0"
+  },
+  "workspaces": [
+    "packages/*"
+  ]
+}
