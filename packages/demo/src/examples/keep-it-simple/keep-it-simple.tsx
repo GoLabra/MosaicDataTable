@@ -38,7 +38,7 @@ export const KeepItSimpleTable = () => {
         header: 'Name',
         width: 200,
         hasSort: true,
-        cell: (row: any) => (<Stack direction="row" alignItems="center" gap={1}><Avatar  {...stringAvatar(row.name)} />{row.name}</Stack>),
+        cell: (row: any) => (<Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}><Avatar  {...stringAvatar(row.name)} />{row.name}</Stack>),
 		pin: createResponsivePin('left', 'sm', 'up'),
         highlight: true,
     }, {
@@ -53,7 +53,7 @@ export const KeepItSimpleTable = () => {
         width: 150,
         hasSort: true,
 		pin: createResponsivePin('left', 'md', 'up'),
-        cell: (row: any) => <Stack direction="row" alignItems="center" gap={1}><CountryIcon country={row.countryCode}
+        cell: (row: any) => <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}><CountryIcon country={row.countryCode}
             sx={{
                 fontSize: 24,
                 color: 'primary.main'
@@ -216,8 +216,8 @@ export const KeepItSimpleTable = () => {
             visible: showFooter,
             key: 'symmary_row', // needed only if you want to use more than one summary row
             summaryColumns: useMemo(() => ({
-                'name': (column: ColumnDef<any>) => <Typography fontWeight={700}>Total</Typography>,
-                'tokens': (column: ColumnDef<any>) => <Typography fontWeight={700}>338</Typography>,
+                'name': (column: ColumnDef<any>) => <Typography sx={{ fontWeight: 700 }}>Total</Typography>,
+                'tokens': (column: ColumnDef<any>) => <Typography sx={{ fontWeight: 700 }}>338</Typography>,
             }), [])
         }),
 
@@ -280,7 +280,7 @@ export const KeepItSimpleTable = () => {
 
     return (
         <>
-            <Stack alignItems="center" direction="row" justifyContent="flex-end" flexWrap="wrap" sx={{marginBottom: 5}} >
+            <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', marginBottom: 5 }}>
                 <FormControlLabel control={<Checkbox checked={showFilter} onChange={(event) => setShowFilter(event.target.checked)} />} label="Show Filters" />
                 <FormControlLabel control={<Checkbox checked={showRowExpansion} onChange={(event) => setShowRowExpansion(event.target.checked)} />} label="Show Row Detail" />
                 <FormControlLabel control={<Checkbox checked={showRowSelection} onChange={(event) => setShowRowSelection(event.target.checked)} />} label="Show Row Selection" />

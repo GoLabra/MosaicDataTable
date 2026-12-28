@@ -1,4 +1,4 @@
-import React, { ReactNode, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import React, { ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { GridApi, ColumnDef,  MosaicDataTableHeadExtraRowEndPlugin, MosaicDataTableHeadCellContentRenderPlugin, Listener } from "../types/table-types";
 import { MosaicDataTableHeadRow } from "../MosaicDataTableHeadRow";
 import { Box,  debounce, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Stack, styled, TextField, TextFieldProps } from "@mui/material";
@@ -7,6 +7,9 @@ import CheckIcon from '@mui/icons-material/Check';
 import { DockedDiv } from "../style";
 import { DatePicker, DateTimePicker, TimePicker } from "@mui/x-date-pickers";
 import { useLocalizationContext } from "@mui/x-date-pickers/internals";
+
+// x-date-pickers v7 exposes the date adapter as `utils`, v8+ as `adapter`
+const getDateAdapter = (context: any) => context.adapter ?? context.utils;
 
 
 
@@ -229,7 +232,7 @@ const ColumnFilter = (props: ColumnFilterProps) => {
         
     }, [props.onChange]);
 
-    return (<Stack direction="row" alignItems="center">
+    return (<Stack direction="row" sx={{ alignItems: 'center' }}>
 
         {props.options && <ColumnDefFilterButtonOptions
             key={`column-def-filter-button-options-${props.type}`}
@@ -269,7 +272,13 @@ interface FreeInputProps {
 const FreeInput = (props: FreeInputProps) => {
 
     const InputComp = filterInputMap[props.type];
-    const debounceOnChange = useMemo(() => debounce((value: string | number) => props.onChange(value), 600), [props.onChange]);
+
+    // One debounce for the component's lifetime, so a re-render can't leave an older pending change behind
+    const onChangeRef = useRef(props.onChange);
+    useEffect(() => {
+        onChangeRef.current = props.onChange;
+    }, [props.onChange]);
+    const debounceOnChange = useMemo(() => debounce((value: string | number) => onChangeRef.current(value), 600), []);
 
     if (!InputComp) {
         console.log(`No input component for type ${props.type}`);
@@ -391,26 +400,31 @@ const PickerBase = (props: InputProps & {
         return null;
     }
     
-    const onChange = useCallback((value: any | null) => {
-        
-        if(!value){
-            props.onChange({ target: { value: null } });
-            return;
-        }
+    const parseValue = (value: any) => value ? props.parse(value) : null;
 
-        if(!value.isValid()){
-            props.onChange({ target: { value: null } });    
-            return;
-        }   
-             
-        props.onChange({ target: { value: props.format(value)  } });
+    // props.onChange is debounced, but the picker needs its value back immediately:
+    // x-date-pickers v9 discards what is being typed when the controlled value doesn't follow onChange.
+    const [value, setValue] = useState<any>(() => parseValue(props.value));
+    const lastValueRef = useRef<string | null>(props.value ?? null);
+
+    const onChange = useCallback((newValue: any | null) => {
+
+        const formattedValue = newValue?.isValid() ? props.format(newValue) : null;
+
+        lastValueRef.current = formattedValue;
+        setValue(newValue);
+        props.onChange({ target: { value: formattedValue } });
     }, [props.onChange]);
 
-    const value = useMemo(( ) => {
-        if(!props.value){
-            return null;
+    // Follow changes made outside the picker (ex: filter cleared)
+    useEffect(() => {
+        const externalValue = props.value ?? null;
+        if (externalValue === lastValueRef.current) {
+            return;
         }
-        return props.value ? props.parse(props.value) as any : null;
+
+        lastValueRef.current = externalValue;
+        setValue(parseValue(externalValue));
     }, [props.value]);
 
     return (<Picker value={value} onChange={onChange}
@@ -454,8 +468,8 @@ const DateInput = (props: InputProps) => {
         return null;
     }
 
-    const format = (value: any) => localizationContext.utils.formatByString(value, 'YYYY-MM-DD');
-    const parse = (value: string) => localizationContext.utils.parse(props.value, 'YYYY-MM-DD') as any;
+    const format = (value: any) => getDateAdapter(localizationContext).formatByString(value, 'YYYY-MM-DD');
+    const parse = (value: string) => getDateAdapter(localizationContext).parse(props.value, 'YYYY-MM-DD') as any;
     return (<PickerBase {...props} format={format} parse={parse} Picker={DatePicker} />);
 }
 
@@ -463,8 +477,8 @@ const TimeInput = (props: InputProps) => {
 
     const localizationContext = useLocalizationContext();
     
-    const format = (value: any) => localizationContext.utils.formatByString(value, 'HH:mm:ss.SSS');
-    const parse = (value: string) => localizationContext.utils.parse(props.value, 'HH:mm:ss.SSS') as any;
+    const format = (value: any) => getDateAdapter(localizationContext).formatByString(value, 'HH:mm:ss.SSS');
+    const parse = (value: string) => getDateAdapter(localizationContext).parse(props.value, 'HH:mm:ss.SSS') as any;
     return (<PickerBase {...props} format={format} parse={parse} Picker={TimePicker} />);
 }
 
@@ -473,8 +487,8 @@ const DateTimeInput = (props: InputProps) => {
 
     const localizationContext = useLocalizationContext();
     
-    const format = (value: any) => localizationContext.utils.formatByString(value, 'YYYY-MM-DDTHH:mm:ss.SSS');
-    const parse = (value: string) => localizationContext.utils.parse(props.value, 'YYYY-MM-DDTHH:mm:ss.SSS') as any;
+    const format = (value: any) => getDateAdapter(localizationContext).formatByString(value, 'YYYY-MM-DDTHH:mm:ss.SSS');
+    const parse = (value: string) => getDateAdapter(localizationContext).parse(props.value, 'YYYY-MM-DDTHH:mm:ss.SSS') as any;
     return (<PickerBase {...props} format={format} parse={parse} Picker={DateTimePicker} />);
 }
 
@@ -512,8 +526,8 @@ const ColumnDefFilterButtonOptions = (props: ColumnDefFilterButtonProps) => {
             anchorEl={anchorEl}
             open={open}
             onClose={handleClose}
-            MenuListProps={{
-                'aria-labelledby': 'basic-button',
+            slotProps={{
+                list: { 'aria-labelledby': 'basic-button' },
             }}
         >
             {props.operators!.map((option, index) => (
@@ -555,7 +569,7 @@ export const DefaultNumberDateFilterOptions: {
     defaultOperator: 'less-or-equal-than'
 }
 
-export const DockedWrapper = styled(DockedDiv)(({ theme }) => ({
+export const DockedWrapper: typeof DockedDiv = styled(DockedDiv)(({ theme }) => ({
     backgroundColor: 'var(--mui-palette-MosaicDataTable-extraRow)',
 }));
 

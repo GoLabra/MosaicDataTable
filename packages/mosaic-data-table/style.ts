@@ -4,8 +4,14 @@ import { tableRowClasses } from '@mui/material';
 import { BoxProps } from '@mui/material/Box';
 import { TableRowProps } from '@mui/material/TableRow';
 import { TableCellProps } from '@mui/material/TableCell';
+import type { Theme } from '@mui/material/styles';
+import type { StyledComponent } from '@emotion/styled';
+import type { ElementType } from 'react';
 
-export const MosaicDataTableRoot = styled(Box, {
+// Explicit type: the inferred one references MUI internals that can't be named in the emitted .d.ts
+type StyledRoot<Props> = StyledComponent<Props & { component?: ElementType; as?: ElementType; theme?: Theme }>;
+
+export const MosaicDataTableRoot: StyledRoot<BoxProps> = styled(Box, {
 	name: 'MosaicDataTable',
 	slot: 'root',
 })<BoxProps>(({ theme }) => ({
@@ -17,7 +23,7 @@ export const MosaicDataTableRoot = styled(Box, {
 	backgroundColor: 'var(--mui-palette-MosaicDataTable-background)',
 }));
 
-export const MosaicDataTableRowRoot = styled(TableRow, {
+export const MosaicDataTableRowRoot: StyledRoot<TableRowProps> = styled(TableRow, {
 	name: 'MosaicDataTableRow',
 	slot: 'root',
 })<TableRowProps>(({ theme }) => ([
@@ -53,7 +59,7 @@ export const MosaicDataTableRowRoot = styled(TableRow, {
 	},
 ]));
 
-export const MosaicDataTableHeadRowRoot = styled(TableRow, {
+export const MosaicDataTableHeadRowRoot: StyledRoot<TableRowProps> = styled(TableRow, {
 	name: 'MosaicDataTableHeadRow',
 	slot: 'root',
 })<TableRowProps>(({ theme }) => ({
@@ -65,7 +71,7 @@ export const MosaicDataTableHeadRowRoot = styled(TableRow, {
 }
 ));
 
-export const MosaicDataTableCellRoot = styled(TableCell, {
+export const MosaicDataTableCellRoot: StyledRoot<TableCellProps> = styled(TableCell, {
 	name: 'MosaicDataTableCell',
 	slot: 'root',
 })<TableCellProps>(({ theme }) => {
@@ -77,7 +83,7 @@ export const MosaicDataTableCellRoot = styled(TableCell, {
 	}
 });
 
-export const DockedDiv = styled(Box)<BoxProps>(({ theme }) => ({
+export const DockedDiv: StyledRoot<BoxProps> = styled(Box)<BoxProps>(({ theme }) => ({
 	height: '100%',
 	width: '100%',
 	position: 'relative',

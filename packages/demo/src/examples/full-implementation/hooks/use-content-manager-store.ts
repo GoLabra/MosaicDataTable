@@ -74,7 +74,7 @@ export const useContentManagerStore = (params: UseContentManagerStoreParams) => 
                         }
                         else // if filter value is a date
                         {
-                            const value = localizationContext.utils.parse(filterValue, 'YYYY-MM-DD');
+                            const value = localizationContext.adapter.parse(filterValue, 'YYYY-MM-DD');
                             return itemValue < value!.toDate();
                         }
                     case 'less-or-equal-than':
@@ -84,7 +84,7 @@ export const useContentManagerStore = (params: UseContentManagerStoreParams) => 
                         }
                         else // if filter value is a date
                         {
-                            const value = localizationContext.utils.parse(filterValue, 'YYYY-MM-DD');
+                            const value = localizationContext.adapter.parse(filterValue, 'YYYY-MM-DD');
                             return itemValue <= value!.toDate();
                         }
                     case 'bigger-than':
@@ -94,7 +94,7 @@ export const useContentManagerStore = (params: UseContentManagerStoreParams) => 
                         }
                         else // if filter value is a date
                         {
-                            const value = localizationContext.utils.parse(filterValue, 'YYYY-MM-DD');
+                            const value = localizationContext.adapter.parse(filterValue, 'YYYY-MM-DD');
                             return itemValue > value!.toDate();
                         }
                     case 'bigger-or-equal-than':
@@ -104,7 +104,7 @@ export const useContentManagerStore = (params: UseContentManagerStoreParams) => 
                         }
                         else // if filter value is a date
                         {
-                            const value = localizationContext.utils.parse(filterValue, 'YYYY-MM-DD');
+                            const value = localizationContext.adapter.parse(filterValue, 'YYYY-MM-DD');
                             return itemValue >= value!.toDate();
                         }
                     default:

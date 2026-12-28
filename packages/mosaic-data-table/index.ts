@@ -33,7 +33,7 @@ export * from './plugins/events-plugin'
 
 
 // MUI THEME INTEGRATION
-declare module '@mui/material/styles/components' {
+declare module '@mui/material/styles' {
     interface Components<Theme = unknown> {
         MosaicDataTable?: {
             defaultProps?: ComponentsProps['MuiTable'];

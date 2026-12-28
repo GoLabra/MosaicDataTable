@@ -47,8 +47,8 @@ export const AbsoluteHeightContainer = (props: AbsoluteHeightContainerProps) => 
         <>
             <Box
                 ref={childRef}
-                width={1}
                 sx={{
+                    width: '100%',
                     ...props.sx,
                     position: 'absolute',
                 }}

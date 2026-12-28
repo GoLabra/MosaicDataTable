@@ -34,7 +34,7 @@ export const FullImplementationTable = () => {
         header: 'Name',
         width: 200,
         hasSort: true,
-        cell: (row: any) => (<Stack direction="row" alignItems="center" gap={1}><Avatar  {...stringAvatar(row.name)} />{row.name}</Stack>),
+        cell: (row: any) => (<Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}><Avatar  {...stringAvatar(row.name)} />{row.name}</Stack>),
         pin: createResponsivePin('left', 'sm', 'up'),
         highlight: true,
     }, {
@@ -49,7 +49,7 @@ export const FullImplementationTable = () => {
         width: 150,
         hasSort: true,
         pin: createResponsivePin('left', 'md', 'up'),
-        cell: (row: any) => <Stack direction="row" alignItems="center" gap={1}><CountryIcon country={row.countryCode}
+        cell: (row: any) => <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}><CountryIcon country={row.countryCode}
             sx={{
                 fontSize: 24,
                 color: 'primary.main'
@@ -210,8 +210,8 @@ export const FullImplementationTable = () => {
             visible: true,
             key: 'symmary_row', // needed only if you want to use more than one summary row
             summaryColumns: useMemo(() => ({
-                'name': (column: ColumnDef<any>) => <Typography fontWeight={700}>Total</Typography>,
-                'tokens': (column: ColumnDef<any>) => <Typography fontWeight={700}>338</Typography>,
+                'name': (column: ColumnDef<any>) => <Typography sx={{ fontWeight: 700 }}>Total</Typography>,
+                'tokens': (column: ColumnDef<any>) => <Typography sx={{ fontWeight: 700 }}>338</Typography>,
             }), [])
         }),
 

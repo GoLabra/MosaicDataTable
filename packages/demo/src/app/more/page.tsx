@@ -14,7 +14,7 @@ export default function BasicPage() {
                 MosaicDataTable - More Examples - Next.js example in TypeScript
             </Typography>
 
-            <Stack gap={10} width="100%">
+            <Stack sx={{ gap: 10, width: '100%' }}>
                 <RowHighlightTable />
                 <CustomPluginTable />
                 <RowExpansionTable />

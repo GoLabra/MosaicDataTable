@@ -153,8 +153,8 @@ const RowCheckBox = (props: CheckboxProps) => {
                 padding: 1,
                 margin: '0 3px'
             }}
-            inputProps={{
-                'aria-label': "Select row"
+            slotProps={{
+                input: { 'aria-label': "Select row" }
             }}
         />
     </Box>)
