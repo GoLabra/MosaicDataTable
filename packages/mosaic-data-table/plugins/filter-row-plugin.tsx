@@ -1,7 +1,7 @@
 import React, { ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { GridApi, ColumnDef,  MosaicDataTableHeadExtraRowEndPlugin, MosaicDataTableHeadCellContentRenderPlugin, Listener } from "../types/table-types";
 import { MosaicDataTableHeadRow } from "../MosaicDataTableHeadRow";
-import { Box,  debounce, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Stack, styled, TextField, TextFieldProps } from "@mui/material";
+import { Box,  debounce, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Stack, styled, TextField } from "@mui/material";
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import CheckIcon from '@mui/icons-material/Check';
 import { DockedDiv } from "../style";
@@ -308,23 +308,50 @@ export interface InputProps {
     onChange: (value: any) => void;
     selectOptions?: Extract<ColumnDefFilter, { type: 'select' }>['selectOptions'];
 }
-const TextInput = (props: InputProps & TextFieldProps) => {
-    
+// props.onChange is debounced, so the input keeps what is being typed and
+// only follows props.value when it changes from outside (ex: filter cleared)
+const useInputValue = (props: InputProps) => {
+
+    const [value, setValue] = useState<any>(props.value ?? '');
+    const lastValueRef = useRef<any>(props.value ?? null);
+
+    useEffect(() => {
+        const externalValue = props.value ?? null;
+        if (externalValue === lastValueRef.current) {
+            return;
+        }
+
+        lastValueRef.current = externalValue;
+        setValue(externalValue ?? '');
+    }, [props.value]);
+
+    const onChange = (inputValue: any, filterValue: any = inputValue) => {
+        lastValueRef.current = filterValue === '' ? null : filterValue;
+        setValue(inputValue);
+        props.onChange({ target: { value: filterValue } });
+    };
+
+    return { value, onChange };
+}
+
+const TextInput = (props: InputProps) => {
+
+    const { value, onChange } = useInputValue(props);
+
     return (<TextField id="outlined-basic" variant="standard" fullWidth
-        
         slotProps={{
-                input: {
-					disableUnderline: true,
+            input: {
+                disableUnderline: true,
             }
         }}
-        onChange={props.onChange}
-        defaultValue={props.value}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
     />)
 }
 
 const NumberInput = (props: InputProps) => {
-    
-    const {selectOptions, ...other} = props;
+
+    const { value, onChange } = useInputValue(props);
 
     return (<TextField type="number" id="outlined-basic" variant="standard" fullWidth
         slotProps={{
@@ -332,41 +359,14 @@ const NumberInput = (props: InputProps) => {
                 disableUnderline: true,
             }
         }}
-        defaultValue={props.value}
-        onChange={(event) =>{
-            props.onChange({
-                ...event,
-                target: {
-                    ...event.target,
-                    value: event.target.value === '' ? null : Number(event.target.value)
-                }
-            });
-        }}
+        value={value}
+        onChange={(event) => onChange(event.target.value, event.target.value === '' ? null : Number(event.target.value))}
     />)
 }
 
 const SelectInput = (props: InputProps) => {
 
-    const {selectOptions, ...other} = props;
-
-    return (<TextField id="outlined-basic" variant="standard" fullWidth  select
-        slotProps={{
-            input: {
-                disableUnderline: true,
-            }
-        }}
-        defaultValue={props.value}
-    >
-        <MenuItem value={''} sx={{ height: '36px' }}></MenuItem>
-        {props.selectOptions!.map((option, index) => (
-            <MenuItem key={index} value={option.value}>{option.label}</MenuItem>
-        ))}
-    </TextField>)
-}
-
-const BooleanInput = (props: InputProps) => {
-
-    const {selectOptions, ...other} = props;
+    const { value, onChange } = useInputValue(props);
 
     return (<TextField id="outlined-basic" variant="standard" fullWidth select
         slotProps={{
@@ -374,14 +374,21 @@ const BooleanInput = (props: InputProps) => {
                 disableUnderline: true,
             }
         }}
-        {...other}
-        defaultValue={props.value}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
     >
         <MenuItem value={''} sx={{ height: '36px' }}></MenuItem>
-        <MenuItem value={'true'}>True</MenuItem>
-        <MenuItem value={'false'}>False</MenuItem>
+        {(props.selectOptions ?? []).map((option) => (
+            <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>
+        ))}
     </TextField>)
 }
+
+const booleanSelectOptions = [
+    { value: 'true', label: 'True' },
+    { value: 'false', label: 'False' },
+];
+const BooleanInput = (props: InputProps) => (<SelectInput {...props} selectOptions={booleanSelectOptions} />)
 
 
 const PickerBase = (props: InputProps & {
@@ -430,11 +437,13 @@ const PickerBase = (props: InputProps & {
     return (<Picker value={value} onChange={onChange}
         slotProps={{
             textField: {
-                InputProps:{
-                    disableUnderline: true,
-                  },
-
-                variant: 'standard'
+                variant: 'standard',
+                // Styled instead of `disableUnderline`: the prop's location differs between x-date-pickers versions
+                sx: {
+                    '& .MuiInputBase-root, & .MuiPickersInputBase-root': {
+                        '&::before, &::after': { display: 'none' }
+                    }
+                }
             },
             popper: {
                 placement: "bottom-end",

@@ -4,6 +4,48 @@ import { ContentManagerSearchState } from "../types/types";
 import { FilterValue } from "mosaic-data-table";
 import { useLocalizationContext } from "@mui/x-date-pickers/internals";
 
+const startOfDay = (date: Date) => new Date(date).setHours(0, 0, 0, 0);
+
+const matchesFilter = (itemValue: any, filter: FilterValue, parseDate: (value: string) => Date): boolean => {
+
+    if (filter.value == null || filter.value === '') {
+        return true;
+    }
+    if (itemValue == null) {
+        return false;
+    }
+
+    // Bring both sides to the same type: dates are compared by day, text is case insensitive
+    let value: any = String(itemValue).toLowerCase();
+    let expected: any = String(filter.value).toLowerCase();
+    if (itemValue instanceof Date) {
+        value = startOfDay(itemValue);
+        expected = startOfDay(parseDate(filter.value));
+    } else if (typeof itemValue === 'number') {
+        value = itemValue;
+        expected = Number(filter.value);
+    }
+
+    switch (filter.operator) {
+        case 'starts-with':
+            return String(value).startsWith(String(expected));
+        case 'ends-with':
+            return String(value).endsWith(String(expected));
+        case 'less-than':
+            return value < expected;
+        case 'less-or-equal-than':
+            return value <= expected;
+        case 'bigger-than':
+            return value > expected;
+        case 'bigger-or-equal-than':
+            return value >= expected;
+        case 'equals':
+            return value === expected;
+        default:
+            return String(value).includes(String(expected));
+    }
+}
+
 interface UseContentManagerStoreParams {
     searchState: ContentManagerSearchState;
 }
@@ -25,100 +67,19 @@ export const useContentManagerStore = (params: UseContentManagerStoreParams) => 
         return () => clearTimeout(timer);
     }, [searchState]);
 
-    // const filteredData = useMemo(() => {
-    //     return state.filter((item: any) => {
-    //         return Object.keys(searchState.filter).every((key: string) => {
-    //             const value = searchState.filter[key];
-    //             return item[key] === value;
-    //         });
-    //     });
-    // }, [loading]);
-
     const filteredData = useMemo(() => {
-        if (!searchState.filter) {
-            return state;
-        }
+        const parseDate = (value: string) => localizationContext.adapter.parse(value, 'YYYY-MM-DD')!.toDate();
 
-        return state.filter((item) => {
-            return Object.entries(searchState.filter).every(([key, filter]: [string, FilterValue | any]) => {
-
-                if (!filter.value) {
-                    return true; // Skip if operation or value is empty if
-                }
-
-                const itemValue = item[key];
-                const sItemValue = itemValue?.toString().toLowerCase();
-                const filterValue = filter.value;
-
-
-                switch (filter.operator) {
-                    case 'starts-with': {
-                        const sFilterValue = filterValue.toString().toLowerCase();
-                        return sItemValue.startsWith(sFilterValue);
-                    }
-                    case 'ends-with':{
-                        const sFilterValue = filterValue.toString().toLowerCase();
-                        return sItemValue.endsWith(sFilterValue);
-                    }
-                    case 'contains': {
-                        const sFilterValue = filterValue.toString().toLowerCase();
-                        return sItemValue.includes(sFilterValue);
-                    }
-                    case 'equals':
-                        return sItemValue === filterValue;
-
-                    case 'less-than':
-                        // if filter value is a number
-                        if(/^\d+$/.test(filterValue)) {
-                            return itemValue < parseFloat(filterValue);
-                        }
-                        else // if filter value is a date
-                        {
-                            const value = localizationContext.adapter.parse(filterValue, 'YYYY-MM-DD');
-                            return itemValue < value!.toDate();
-                        }
-                    case 'less-or-equal-than':
-                        // if filter value is a number
-                        if(/^\d+$/.test(filterValue)) {
-                            return parseFloat(itemValue) <= parseFloat(filterValue);
-                        }
-                        else // if filter value is a date
-                        {
-                            const value = localizationContext.adapter.parse(filterValue, 'YYYY-MM-DD');
-                            return itemValue <= value!.toDate();
-                        }
-                    case 'bigger-than':
-                        // if filter value is a number
-                        if(/^\d+$/.test(filterValue)) {
-                            return parseFloat(itemValue) > parseFloat(filterValue);
-                        }
-                        else // if filter value is a date
-                        {
-                            const value = localizationContext.adapter.parse(filterValue, 'YYYY-MM-DD');
-                            return itemValue > value!.toDate();
-                        }
-                    case 'bigger-or-equal-than':
-                        // if filter value is a number
-                        if(/^\d+$/.test(filterValue)) {
-                            return parseFloat(itemValue) >= parseFloat(filterValue);
-                        }
-                        else // if filter value is a date
-                        {
-                            const value = localizationContext.adapter.parse(filterValue, 'YYYY-MM-DD');
-                            return itemValue >= value!.toDate();
-                        }
-                    default:
-                        return sItemValue.includes(filterValue);
-                }
-            });
-        });
+        return state.filter((item) =>
+            Object.entries<FilterValue>(searchState.filter ?? {}).every(([key, filter]) => matchesFilter(item[key], filter, parseDate))
+        );
     }, [loading]);
 
     const totalCount = filteredData.length;
 
     const sortedData = useMemo(() => {
         if (!params.searchState.sortBy) {
-            return state;
+            return filteredData;
         }
 
         return [...filteredData].sort((a: any, b: any) => {
