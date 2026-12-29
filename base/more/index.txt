@@ -1,0 +1,43 @@
+1:"$Sreact.fragment"
+2:"/MosaicDataTable/_next/static/chunks/16s0yzgq-plj9.js"
+3:I[75847,["$2"],"DemoHeader"]
+4:I[39756,["$2"],"default"]
+5:I[37457,["$2"],"default"]
+a:"/MosaicDataTable/_next/static/chunks/0az-0xm5m0nee.js"
+b:"/MosaicDataTable/_next/static/chunks/15_5y14_z-iua.js"
+c:I[41781,["$2","$a","$b"],"ThemingTable"]
+d:I[94824,["$2","$a","$b"],"SlotsTable"]
+e:"RowHighlightTable"
+f:I[76454,["$2","$a","$b"],"$e"]
+10:"CustomPluginTable"
+11:I[89669,["$2","$a","$b"],"$10"]
+12:I[88856,["$2","$a","$b"],"RowDetailTable"]
+13:I[26052,["$2","$a","$b"],"EventsTable"]
+1a:"ViewportBoundary"
+1b:I[97367,["$2"],"$1a"]
+1d:"MetadataBoundary"
+1e:I[97367,["$2"],"$1d"]
+1f:"$Sreact.suspense"
+21:I[68027,["$2"],"default",1]
+:HL["/MosaicDataTable/_next/static/chunks/02jjs0s1hwisb.css","style"]
+:HL["/MosaicDataTable/_next/static/chunks/1iokl77p551dp.css","style"]
+:HL["/MosaicDataTable/_next/static/chunks/37rc7usiz1uir.css","style"]
+:HL["/MosaicDataTable/_next/static/media/c5f006ccf96c15fe-s.p.0a0h245ktd4x0.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+8:X
+9:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[[["$","section",null,{"className":"demo-example","children":[["$","h2",null,{"children":"Theming"}],["$","p",null,{"children":"CSS variables, on one table or on the whole page."}],["$","$Lc",null,{}]]}],["$","section",null,{"className":"demo-example","children":[["$","h2",null,{"children":"Slots"}],["$","p",null,{"children":"Your own controls in place of the grid's: here, a switch that selects the row and a + that opens its details."}],["$","$Ld",null,{}]]}],["$","section",null,{"className":"demo-example","children":[["$","h2",null,{"children":"Row highlight"}],["$","p",null,{"children":"Highlights the rows a function picks."}],["$","$Lf",null,{}]]}],["$","section",null,{"className":"demo-example","children":[["$","h2",null,{"children":"Custom plugins"}],["$","p",null,{"children":"One gives the cells a style, the other wraps their content."}],["$","$L11",null,{}]]}],["$","section",null,{"className":"demo-example","children":[["$","h2",null,{"children":"Row details"}],["$","p",null,{"children":"Opened by the expander, or from anywhere through the store, which can also send params to them."}],["$","$L12",null,{}]]}],["$","section",null,{"className":"demo-example","children":[["$","h2",null,{"children":"Events"}],["$","p",null,{"children":"Click handlers for every part of the table, with the row and the column at hand."}],["$","$L13",null,{}]]}],["$","section",null,{"className":"demo-example","children":["$L14","$L15","$L16"]}]],["$L17","$L18"],"$L19"]}],"p":false,"v":null}}]]
+7:[["children",{"s":"more","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$8"},"c":"$Q9"}]]
+6:[["children",{"s":"base","h":512,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/MosaicDataTable/_next/static/chunks/37rc7usiz1uir.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":null},"c":"$Q7"}]]
+0:{"P":null,"c":["","base","more",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/MosaicDataTable/_next/static/chunks/02jjs0s1hwisb.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/MosaicDataTable/_next/static/chunks/1iokl77p551dp.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/MosaicDataTable/_next/static/chunks/16s0yzgq-plj9.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","className":"WdhloG_className","suppressHydrationWarning":true,"children":["$","body",null,{"children":[["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(function () {\n    var mode = 'system';\n    try { mode = localStorage.getItem('theme-mode') || mode; } catch (e) {}\n    var isDark = mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);\n    document.documentElement.classList.add(isDark ? 'dark' : 'light');\n})()"}}],["$","$L3",null,{}],["$","main",null,{"className":"demo-container","children":["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]]}]}]]}],"p":false,"v":null},"c":"$Q6"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1b",null,{"children":"$L1c"}],["$","$L1e",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1f",null,{"name":"Next.Metadata","children":"$L20"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$21",[["$","link","0",{"rel":"stylesheet","href":"/MosaicDataTable/_next/static/chunks/02jjs0s1hwisb.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/MosaicDataTable/_next/static/chunks/1iokl77p551dp.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"M0stgBMZlGFXOzKn6ZN1M"}
+22:I[655,["$2","$a","$b"],"InlineEditTable"]
+23:I[97367,["$2"],"OutletBoundary"]
+8:C
+14:["$","h2",null,{"children":"Inline edit"}]
+15:["$","p",null,{"children":"Click a name or a city to edit it."}]
+16:["$","$L22",null,{}]
+17:["$","script","script-0",{"src":"/MosaicDataTable/_next/static/chunks/0az-0xm5m0nee.js","async":true,"nonce":"$undefined"}]
+18:["$","script","script-1",{"src":"/MosaicDataTable/_next/static/chunks/15_5y14_z-iua.js","async":true,"nonce":"$undefined"}]
+19:["$","$L23",null,{"children":["$","$1f",null,{"name":"Next.MetadataOutlet","children":"$@24"}]}]
+1c:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+25:I[27201,["$2"],"IconMark"]
+20:[["$","title","0",{"children":"MosaicDataTable"}],["$","meta","1",{"name":"description","content":"Plugin-based React data table, with or without a UI kit"}],["$","link","2",{"rel":"icon","href":"/MosaicDataTable/favicon.ico?favicon.2vob68tjqpejf.ico","sizes":"256x256","type":"image/x-icon"}],["$","$L25","3",{}]]
+24:null

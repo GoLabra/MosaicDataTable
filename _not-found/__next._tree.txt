@@ -1,4 +1,5 @@
-:HL["/MosaicDataTable/_next/static/chunks/1gjfgjaqx-6wv.css","style"]
+:HL["/MosaicDataTable/_next/static/chunks/02jjs0s1hwisb.css","style"]
+:HL["/MosaicDataTable/_next/static/chunks/1iokl77p551dp.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"WbY6MDn2S_ACb08NSQvrW","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"M0stgBMZlGFXOzKn6ZN1M","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
