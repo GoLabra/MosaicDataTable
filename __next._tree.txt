@@ -1,0 +1,4 @@
+:HL["/MosaicDataTable/_next/static/chunks/1gjfgjaqx-6wv.css","style"]
+:HL["/MosaicDataTable/_next/static/media/c5f006ccf96c15fe-s.p.0a0h245ktd4x0.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+1:[["children",{"s":"__PAGE__","h":160}]]
+0:{"b":"WbY6MDn2S_ACb08NSQvrW","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
