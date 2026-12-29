@@ -1,7 +1,5 @@
 import { ReactNode } from "react";
 import { GridApi, ColumnDef, MosaicDataTableBodyCellContentRenderPlugin } from "../types/table-types";
-import { DockedDiv } from "../style";
-import { alpha, Theme } from '@mui/material/styles';
 
 export const HighlightRowPlugin = (props: {
     isRowHighlighted?: (row: any) => boolean;
@@ -16,10 +14,8 @@ export const HighlightRowPlugin = (props: {
                 return children;
             }
             
-            return gridApi.memoStore.memoFunction(`padding-body${headcell.id}-${rowId}`, (children: ReactNode) => (
-                <DockedDiv sx={{
-                    backgroundColor: 'var(--mui-palette-MosaicDataTable-highlight)'
-                }}> {children} </DockedDiv>
+            return gridApi.memoStore.memoFunction(`highlight-row-${headcell.id}-${rowId}`, (children: ReactNode) => (
+                <div className="MosaicDataTable-docked MosaicDataTable-highlight"> {children} </div>
             ))(children);
          
         }

@@ -1,6 +1,6 @@
 import { ReactNode, useSyncExternalStore } from "react";
 import { GridApi, ColumnDef, MosaicDataTableBodyCellContentRenderPlugin, MosaicDataTableGridColumnsPlugin, Listener } from "../types/table-types";
-import { Box, Checkbox } from "@mui/material";
+import { useMosaicDataTableSlots } from "../components/grid-context";
 
 const sys_selection_column: ColumnDef = {
     id: 'sys_selection',
@@ -87,7 +87,8 @@ function useRowSelection<T = any>(store: RowSelectionStore, key: string): boolea
 
 export const RowSelectionPlugin = (props: {
     visible?: boolean,
-    onGetRowId: (row: any) => string,
+    /** Defaults to the table's `getRowId`, then the row's `id` */
+    onGetRowId?: (row: any) => string,
     onSelectOne: (id: any) => void,
     onDeselectOne: (id: any) => void,
 
@@ -110,14 +111,14 @@ export const RowSelectionPlugin = (props: {
             ])(headCells);
         },
         renderBodyCellContentColumnScope: 'sys_selection',
-        renderBodyCellContent: ({ headcell, row, gridApi, children }) => {
+        renderBodyCellContent: ({ headcell, row, rowId: gridRowId, gridApi, children }) => {
 
             if (row && row['sys_extra_row']) {
                 return children;
             }
 
             if (headcell.id == 'sys_selection') {
-                const rowId = props.onGetRowId?.(row) ?? null;
+                const rowId = (props.onGetRowId?.(row) ?? gridApi.getRowId(row) ?? gridRowId) as string;
 				return (<RowCheckBox rowId={rowId} onSelectOne={props.onSelectOne} onDeselectOne={props.onDeselectOne} store={props.rowSelectionStore} />);
             }
 
@@ -135,13 +136,14 @@ interface CheckboxProps {
 }
 const RowCheckBox = (props: CheckboxProps) => {
 
+	const { Checkbox } = useMosaicDataTableSlots();
 	const checked = useRowSelection(props.store, props.rowId);
 
-    return (<Box key={props.rowId} sx={{ textAlign: 'center' }}>
+    return (<div key={props.rowId} className="MosaicDataTable-control">
         <Checkbox
             checked={checked}
-            onChange={(event: any) => {
-                if (event.target.checked) {
+            onChange={(checked) => {
+                if (checked) {
 					props.store.open(props.rowId);
                     props.onSelectOne?.(props.rowId);
                 } else {
@@ -149,13 +151,7 @@ const RowCheckBox = (props: CheckboxProps) => {
                     props.onDeselectOne?.(props.rowId);
                 }
             }}
-            sx={{
-                padding: 1,
-                margin: '0 3px'
-            }}
-            slotProps={{
-                input: { 'aria-label': "Select row" }
-            }}
+            aria-label="Select row"
         />
-    </Box>)
+    </div>)
 }

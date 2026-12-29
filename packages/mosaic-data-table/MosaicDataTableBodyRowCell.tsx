@@ -1,23 +1,25 @@
-import { TableCellProps } from "@mui/material";
-import { SxProps, Theme } from "@mui/material/styles";
 import React, { ReactNode, useMemo } from "react";
-import { MosaicDataTableCellRoot } from "./style";
-import { ColumnDef, GridApi, MosaicDataTableBodyCellContentRenderPlugin, MosaicDataTableBodyCellStylePlugin, MosaicDataTableBodyRowCellPropsPlugin } from "./types/table-types";
+import { useMosaicDataTableSlots } from "./components/grid-context";
+import { CellElementProps, ColumnDef, GridApi, GridStyle, PluginMap, MosaicDataTableBodyCellContentRenderPlugin, MosaicDataTableBodyCellStylePlugin, MosaicDataTableBodyRowCellPropsPlugin } from "./types/table-types";
 import { filterGridPluginsByColumnScope } from "./util/filterGridPlugins";
+
+export type BodyCellPlugins = Pick<PluginMap, 'bodyCellContentRender' | 'bodyCellRender' | 'bodyCellStyle' | 'bodyRowCellProps'>;
 
 export function MosaicDataTableBodyRowCell<T>(props: {
     row: T | any;
     rowId: string;
     headCell: ColumnDef<T>;
-    gridApi: React.MutableRefObject<GridApi>
+    gridApi: React.MutableRefObject<GridApi>;
+    plugins: BodyCellPlugins;
 }) {
 
-    const pluginMap = props.gridApi.current.pluginMap
+    const { BodyCell } = useMosaicDataTableSlots();
+    const pluginMap = props.plugins;
     // A cell can depend on the other columns (ex: pinned offsets), so it is rebuilt when they change
     const columns = props.gridApi.current.columns
 
-    const cellStyle = useMemo((): SxProps<Theme> => {
-        return pluginMap.bodyCellStyle.reduce((acc: SxProps<Theme>, plugin: MosaicDataTableBodyCellStylePlugin) => {
+    const cellStyle = useMemo((): GridStyle => {
+        return pluginMap.bodyCellStyle.reduce((acc: GridStyle, plugin: MosaicDataTableBodyCellStylePlugin) => {
             const cellStyle = plugin.getBodyCellStyle?.({ headcell: props.headCell, row: props.row, gridApi: props.gridApi.current });
             return {
                 ...acc,
@@ -27,7 +29,7 @@ export function MosaicDataTableBodyRowCell<T>(props: {
     }, [pluginMap.bodyCellStyle, props.headCell, props.row]);
 
     const bodyRowCellProps = useMemo(() => {
-        return pluginMap.bodyRowCellProps.reduce((acc: TableCellProps, plugin: MosaicDataTableBodyRowCellPropsPlugin) => {
+        return pluginMap.bodyRowCellProps.reduce((acc: CellElementProps, plugin: MosaicDataTableBodyRowCellPropsPlugin) => {
             const bodyRowCellProps = plugin.getBodyRowCellProps({ columnDef: props.headCell, row: props.row, gridApi: props.gridApi.current });
             return {
                 ...acc,
@@ -66,16 +68,16 @@ export function MosaicDataTableBodyRowCell<T>(props: {
 
         // Default cell rendering
         return (
-            <MosaicDataTableCellRoot 
+            <BodyCell 
                 key={props.headCell.id} 
                 align="left" 
                 sx={cellStyle} 
                 {...bodyRowCellProps}
             >
                 {cellContent}
-            </MosaicDataTableCellRoot>
+            </BodyCell>
         );
-    }, [pluginMap.bodyCellRender, props.headCell, props.row, props.rowId, bodyRowCellProps, cellStyle, cellContent, columns]);
+    }, [pluginMap.bodyCellRender, props.headCell, props.row, props.rowId, bodyRowCellProps, cellStyle, cellContent, columns, BodyCell]);
 
     return getCell;
 }

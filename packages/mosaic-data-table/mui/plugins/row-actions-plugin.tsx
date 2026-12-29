@@ -1,5 +1,5 @@
-import { ReactNode, useState } from "react";
-import { Action, GridApi, ColumnDef, MosaicDataTableBodyCellContentRenderPlugin, MosaicDataTableGridColumnsPlugin, MosaicDataTablePlugin } from "../types/table-types";
+import { useId, useState } from "react";
+import { Action, GridApi, ColumnDef, MosaicDataTableBodyCellContentRenderPlugin, MosaicDataTableGridColumnsPlugin } from "../../types/table-types";
 import MoreVertIcon from '@mui/icons-material/MoreVert'
 import { Box, IconButton, Menu } from "@mui/material";
 
@@ -57,6 +57,7 @@ interface ActionButtonProps {
 }
 const ActionButton = (props: ActionButtonProps) => {
 
+    const menuId = useId();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     
     const open = Boolean(anchorEl);
@@ -78,17 +79,16 @@ const ActionButton = (props: ActionButtonProps) => {
             size="medium"
             sx={{ m: '0 3px' }}
             aria-label="Actions"
-            aria-controls={open ? 'account-menu' : undefined}
+            aria-controls={open ? menuId : undefined}
             aria-haspopup="menu"
             aria-expanded={open ? 'true' : undefined}
-            id={`user-menu-btn`}
 			disabled={visibleActions.length == 0}
         >
             <MoreVertIcon />
         </IconButton>
         <Menu
             anchorEl={anchorEl}
-            id={`user-menu`}
+            id={menuId}
             open={open}
             onClose={handleClose}
             onClick={handleClose}

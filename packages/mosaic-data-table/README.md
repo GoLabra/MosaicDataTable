@@ -1,6 +1,6 @@
 # Mosaic Data Table
 
-A lightweight, plugin-based React data table for [Material UI](https://mui.com/). The core renders a plain MUI `<Table>`; everything else — sorting, filtering, selection, pinned columns, row details, loading states — is a plugin you opt into. Use only what you need.
+A lightweight, plugin-based React data table. The core renders a plain HTML `<table>` and depends on React alone; an optional module renders it with [Material UI](https://mui.com/). Everything else — sorting, filtering, selection, pinned columns, row details, loading states — is a plugin you opt into. Use only what you need.
 
 **[Live demo →](https://golabra.github.io/MosaicDataTable/)**
 
@@ -10,7 +10,7 @@ A lightweight, plugin-based React data table for [Material UI](https://mui.com/)
 - 📌 Pinned (sticky) columns, including responsive pinning by breakpoint
 - 🔍 Filter row, column sorting, row selection, row details, row actions
 - 💀 Skeleton loading and empty states
-- 🎨 Material UI styling, themable via CSS variables
+- 🎨 Themable via CSS variables, with or without Material UI
 - 🧩 Write your own plugins against 23 documented hook points
 - 🚀 Full TypeScript support
 
@@ -20,13 +20,32 @@ A lightweight, plugin-based React data table for [Material UI](https://mui.com/)
 npm install mosaic-data-table
 ```
 
-Peer dependencies: `react` / `react-dom` 18, `@mui/material` 6, `@mui/icons-material` 6, `@emotion/react`, `@emotion/styled`.
-`@mui/x-date-pickers` 7 is only needed if you use the filter row with `date` / `time` / `datetime` filters.
+Pick one entry point and import everything from it:
+
+| Import from | Renders | Also needs |
+|---|---|---|
+| `mosaic-data-table` | Plain HTML, styled by `mosaic-data-table/styles.css` | `react`, `react-dom` |
+| `mosaic-data-table/mui` | Material UI components, themed by your MUI theme | `@mui/material`, `@mui/icons-material`, `@mui/x-date-pickers`, `@emotion/react`, `@emotion/styled` |
+
+`mosaic-data-table/mui` exports everything the core does, plus the plugins made of MUI controls: `RowActionsPlugin` and `FilterRowPlugin`.
+
+### Upgrading from 0.0.x
+
+The package root no longer uses Material UI. To keep the table as it was, change the import path:
+
+```diff
+- import { MosaicDataTable } from 'mosaic-data-table';
++ import { MosaicDataTable } from 'mosaic-data-table/mui';
+```
+
+`AbsoluteHeightContainer` is the same component in both entry points and no longer takes `sx`: use `style` or `className`, also in `slots.filler` (`sx={{ p: 5 }}` becomes `style={{ padding: 40 }}`).
 
 ## Quick start
 
 ```tsx
 import { MosaicDataTable, useGridPlugins, CustomBodyCellContentRenderPlugin, ColumnDef } from 'mosaic-data-table';
+import 'mosaic-data-table/styles.css';
+// or, with Material UI, only: import { … } from 'mosaic-data-table/mui';
 
 const headCells: ColumnDef[] = [
     { id: 'id',   header: 'ID',   width: 80,  cell: (row) => row.id },
@@ -65,7 +84,10 @@ function MyTable() {
 | `items` | `T[] \| null` | Row data. `null` renders no body rows — useful together with `SkeletonLoadingPlugin` while loading |
 | `plugins` | `MosaicDataTablePlugin[]` | The features you opt into |
 | `caption` | `string` | Hidden table caption, for accessibility |
-| …rest | `BoxProps` | Everything else (`sx`, `className`, …) is forwarded to the root container |
+| `getRowId` | `(row) => string \| number` | Optional. Which row is which, see [Row identity](#row-identity) |
+| `slots` | `Partial<MosaicDataTableSlots>` | Replaces elements or controls of the table (see [Slots](#slots)) |
+| `breakpoints` | `Breakpoints` | Breakpoints for responsive pins, from `createBreakpoints({ sm: 600, … })`. With MUI they come from the theme |
+| …rest | `div` props, or `BoxProps` with MUI | Everything else (`className`, `style`, MUI's `sx`, …) is forwarded to the root container |
 
 ### Column definition (`ColumnDef`)
 
@@ -79,6 +101,14 @@ function MyTable() {
 | `hasSort` | `boolean` | Marks the column sortable (used by `ColumnSortPlugin`) |
 | `pin` | `'left' \| 'right' \| true \| PinProps` | Pin the column (used by `PinnedColumnsPlugin`). `true` pins on both sides; use `createResponsivePin()` for breakpoint-dependent pinning |
 | `highlight` | `boolean` | Highlight the column (used by `HighlightColumnPlugin`) |
+
+### Row identity
+
+Nothing to set up: a row keeps its elements, focus and open details included, when its data changes.
+
+- Rows with an `id` field are told apart by it.
+- Rows without one are followed by reference. When a new object takes the place of another, it counts as its edited version.
+- `getRowId={(row) => row.uuid}` is there for rows whose identity is in another field. It is worth setting when rows without an `id` are re-fetched in another order.
 
 ### Plugins
 
@@ -115,7 +145,7 @@ usePluginWithParams(ColumnSortPlugin, {
 })
 ```
 
-### FilterRowPlugin
+### FilterRowPlugin (`mosaic-data-table/mui`)
 
 Adds a filter row under the header. Renders only while `visible` is `true`.
 
@@ -140,6 +170,8 @@ usePluginWithParams(FilterRowPlugin, {
 
 Filter types: `'string' | 'number' | 'boolean' | 'select' | 'date' | 'time' | 'datetime'`. Passing an object instead of the type string lets you add an operator menu (`operators`, `defaultOperator`) — `DefaultStringFilterOptions` and `DefaultNumberDateFilterOptions` are ready-made sets. Date/time filters require your app to be wrapped in a `LocalizationProvider` from `@mui/x-date-pickers`.
 
+Without MUI, build your own filter row on the core's `createFilterRowStore()`, `useRowFilter()` and `MosaicDataTableHeadRow` — the demo has [an example](https://github.com/GoLabra/MosaicDataTable/tree/main/packages/demo/src/examples/base/plugins).
+
 ### RowSelectionPlugin
 
 Adds a checkbox column (pinned left).
@@ -147,7 +179,7 @@ Adds a checkbox column (pinned left).
 ```tsx
 usePluginWithParams(RowSelectionPlugin, {
     rowSelectionStore: useMemo(() => createRowSelectionStore(), []),
-    onGetRowId: (row) => row.id,
+    onGetRowId: (row) => row.id,      // optional, defaults to the row's identity
     onSelectOne: (id) => { /* … */ },
     onDeselectOne: (id) => { /* … */ },
     visible: true,                    // optional, default true
@@ -163,7 +195,7 @@ const rowDetailStore = useMemo(() => createRowDetailStore(), []);
 
 usePluginWithParams(RowDetailPlugin, {
     rowDetailStore,
-    onGetRowId: (row) => row.id,
+    onGetRowId: (row) => row.id,      // optional, defaults to the row's identity
     getExpansionNode: (row, params) => <div>Details for {row.name}</div>,
     showExpanderButton: true,         // optional, default true
 })
@@ -171,7 +203,7 @@ usePluginWithParams(RowDetailPlugin, {
 
 The store can be driven from anywhere: `toggle(id)`, `open(id)`, `close(id)`, `setParams(id, params)` (opens the row and passes `params` to `getExpansionNode`), `clear()`.
 
-### RowActionsPlugin
+### RowActionsPlugin (`mosaic-data-table/mui`)
 
 A `⋮` menu column (pinned right).
 
@@ -269,7 +301,7 @@ Collapses the header row (it stays in the layout for column sizing). Pass the ob
 
 ### EventsPlugin
 
-Click handlers for every part of the table. Row/cell handlers receive the `row` / `columnDef` on `event.currentTarget`.
+Click handlers for every part of the table. Row/cell handlers receive the React event, with the `row` / `columnDef` on `event.currentTarget`.
 
 ```tsx
 usePluginWithParams(EventsPlugin, {
@@ -281,16 +313,49 @@ usePluginWithParams(EventsPlugin, {
 
 ## Theming
 
-The table reads its colors from CSS variables, derived from your MUI palette (works out of the box with MUI's CSS theme variables — `createTheme({ cssVariables: true })`):
+The table reads these CSS variables, with or without MUI. Set them globally, on any ancestor, or on one table:
 
 ```css
---mui-palette-MosaicDataTable-background   /* cell background */
---mui-palette-MosaicDataTable-highlight    /* highlighted rows/columns */
---mui-palette-MosaicDataTable-rowHover     /* row hover */
---mui-palette-MosaicDataTable-extraRow     /* filter/summary rows */
+:root {
+    --mdt-background: #fff;     /* cell background */
+    --mdt-highlight: #cfe3f7;   /* highlighted rows/columns */
+    --mdt-row-hover: #f2f2f2;   /* row hover */
+    --mdt-extra-row: #e8f1fb;   /* filter row (MUI) */
+    --mdt-divider: #ddd;        /* row separators */
+
+    /* without MUI only */
+    --mdt-color: #222;          /* text */
+    --mdt-primary: #1976d2;     /* controls; also the base of the default highlight */
+}
 ```
 
-Override any of them globally or per-table to restyle. The styled roots (`MosaicDataTableRoot`, `MosaicDataTableRowRoot`, `MosaicDataTableCellRoot`, …) are exported as well.
+**Without MUI**, the defaults follow the page's [`color-scheme`](https://developer.mozilla.org/docs/Web/CSS/color-scheme), so the table is dark where the page declares `color-scheme: dark`. They look like the MUI version's. The table inherits the page's font family. If your page's background is another one than MUI's (`#fff` / `#121212`), set `--mdt-background` to it: the table can't be transparent, as pinned columns cover the ones scrolling under them.
+
+**With MUI**, the defaults come from your palette, and can be set in the theme:
+
+```tsx
+createTheme({
+    cssVariables: true,
+    palette: { MosaicDataTable: { background: '…', highlight: '…', rowHover: '…' } },
+    components: { MosaicDataTable: { styleOverrides: { root: { /* … */ } } } },
+})
+```
+
+The `--mui-palette-MosaicDataTable-*` variables (`background`, `highlight`, `rowHover`, `extraRow`) keep working. The styled roots (`MosaicDataTableRoot`, `MosaicDataTableRowRoot`, `MosaicDataTableCellRoot`, …) are exported from `mosaic-data-table/mui`.
+
+### Slots
+
+Every element and control goes through a slot: `Root`, `Container`, `Table`, `Head`, `Body`, `HeadRow`, `BodyRow`, `PlainRow`, `HeadCell`, `BodyCell`, `Checkbox`, `ExpandButton`, `SortLabel`, `Skeleton`. Replace any of them to integrate another UI kit; `mosaic-data-table/mui` is such a set. Define the object outside your component, so its identity is stable:
+
+```tsx
+const slots: Partial<MosaicDataTableSlots> = {
+    Checkbox: ({ checked, onChange, ...rest }) => <MyCheckbox checked={checked} onCheckedChange={onChange} {...rest} />,
+};
+
+<MosaicDataTable slots={slots} /* … */ />
+```
+
+Row and cell slots receive the plugins' styles as `sx`. A plugin rendering its own rows or cells takes them from `useMosaicDataTableSlots()`.
 
 ## Writing your own plugin
 
@@ -313,6 +378,8 @@ A plugin can implement several scopes at once — for example `RowSelectionPlugi
 scope: ['grid-columns', 'body-cell-content-render'] as const
 ```
 
+Style plugins return plain CSS properties in the core, applied as an inline `style`: no nested selectors, theme shorthands (`p: 1`) or `!important` — use a `className` from a props plugin for those. Typed from `mosaic-data-table/mui`, they return `sx`, with all it supports.
+
 Content-render plugins receive the output of the previous plugin as `children` — return `children` untouched for cells you don't handle, so the chain keeps working.
 
 ### Available hook points
@@ -324,11 +391,11 @@ Content-render plugins receive the output of the previous plugin as `children` �
 | `head-row-render` / `body-row-render` | `…HeadRowRenderPlugin` / `…BodyRowRenderPlugin` | Replace a header / body row |
 | `head-cell-render` / `body-cell-render` | `…HeadCellRenderPlugin` / `…BodyCellRenderPlugin` | Replace a header / body cell |
 | `head-cell-content-render` / `body-cell-content-render` | `…HeadCellContentRenderPlugin` / `…BodyCellContentRenderPlugin` | Wrap / provide cell content (chained through `children`) |
-| `head-row-style` / `body-row-style` | `…HeadRowStylePlugin` / `…BodyRowStylePlugin` | `sx` for rows |
-| `head-cell-style` / `body-cell-style` | `…HeadCellStylePlugin` / `…BodyCellStylePlugin` | `sx` for cells |
+| `head-row-style` / `body-row-style` | `…HeadRowStylePlugin` / `…BodyRowStylePlugin` | Style for rows (`sx` with MUI) |
+| `head-cell-style` / `body-cell-style` | `…HeadCellStylePlugin` / `…BodyCellStylePlugin` | Style for cells (`sx` with MUI) |
 | `head-extra-row-start` / `head-extra-row-end` | `…HeadExtraRowStartPlugin` / `…HeadExtraRowEndPlugin` | Extra rows around the header row (e.g. filter row) |
 | `body-extra-row-start` / `body-extra-row-end` | `…BodyExtraRowStartPlugin` / `…BodyExtraRowEndPlugin` | Extra rows around the data rows (e.g. summary row) |
-| `table-props` / `body-props` / `head-props` | `…PropsPlugin` / `…BodyPropsPlugin` / `…HeadPropsPlugin` | Extra props on `<Table>` / `<TableBody>` / `<TableHead>` |
+| `table-props` / `body-props` / `head-props` | `…PropsPlugin` / `…BodyPropsPlugin` / `…HeadPropsPlugin` | Extra props on the table / body / head |
 | `body-row-props` / `body-row-cell-props` | `…BodyRowPropsPlugin` / `…BodyRowCellPropsPlugin` | Extra props on body rows / cells |
 | `head-row-props` / `head-row-cell-props` | `…HeadRowPropsPlugin` / `…HeadRowCellPropsPlugin` | Extra props on header rows / cells |
 
@@ -337,7 +404,6 @@ The [built-in plugins](https://github.com/GoLabra/MosaicDataTable/tree/main/pack
 ## Notes
 
 - `PaddingPluggin` and `SkeleonRows` (old misspelled export names) still work but are deprecated — use `PaddingPlugin` and `SkeletonRows`.
-- Row identity: several plugins take `onGetRowId` — give them a stable id from your data.
 
 ## License
 

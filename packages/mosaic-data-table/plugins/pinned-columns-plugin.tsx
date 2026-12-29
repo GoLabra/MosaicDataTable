@@ -1,8 +1,7 @@
 import { ReactNode, useCallback, useSyncExternalStore } from "react";
-import { ColumnDef, Listener, MosaicDataTableBodyCellRenderPlugin, MosaicDataTableHeadCellRenderPlugin, PinProps } from "../types/table-types";
-import { TableCellProps } from "@mui/material";
-import { SxProps, Theme, useTheme } from "@mui/material/styles";
-import { MosaicDataTableCellRoot } from "../style";
+import { CellElementProps, ColumnDef, GridStyle, Listener, MosaicDataTableBodyCellRenderPlugin, MosaicDataTableHeadCellRenderPlugin, PinProps } from "../types/table-types";
+import { useMosaicDataTableBreakpoints, useMosaicDataTableSlots } from "../components/grid-context";
+import type { CellSlotProps } from "../types/slot-types";
 import { createPinnedColumnsStore, DEFAULT_PINNED_COLUMN_WIDTH, getPinMediaQuery, PinnedColumnsStore } from "../util/pinnedColumnsStore";
 
 export const PinnedColumnsPlugin = (): MosaicDataTableBodyCellRenderPlugin & MosaicDataTableHeadCellRenderPlugin => {
@@ -33,6 +32,7 @@ export const PinnedColumnsPlugin = (): MosaicDataTableBodyCellRenderPlugin & Mos
 			}
 
 			return (<PinnedCell
+				isHead
 				store={store}
 				headCell={headcell}
 				headCells={gridApi.columns}
@@ -45,33 +45,39 @@ export const PinnedColumnsPlugin = (): MosaicDataTableBodyCellRenderPlugin & Mos
 }
 
 interface PinnedCellProps {
+	isHead?: boolean,
 	store: PinnedColumnsStore,
 	headCell: ColumnDef<any>,
 	headCells: Array<ColumnDef<any>>
-	props: TableCellProps
-	sx: SxProps<Theme>
+	props: CellElementProps
+	sx: GridStyle
 	children?: ReactNode
-	cellProps?: TableCellProps
+	cellProps?: CellElementProps
 }
 const PinnedCell = (props: PinnedCellProps) => {
 
 	const pinnedStyle = usePinnedStyle(props.store, props.headCell, props.headCells);
 	const width = props.headCell.width ?? DEFAULT_PINNED_COLUMN_WIDTH;
 
-	return <MosaicDataTableCellRoot {...props.cellProps} sx={{
+	const { HeadCell, BodyCell } = useMosaicDataTableSlots();
+	const Cell = props.isHead ? HeadCell : BodyCell;
+
+	// `sx` from the props plugins is merged, so it can't drop the sticky position
+	const { sx: propsSx, ...cellProps }: CellSlotProps = { ...props.cellProps, ...props.props };
+
+	return <Cell {...cellProps} sx={{
 		...pinnedStyle,
-		backgroundColor: 'var(--mui-palette-MosaicDataTable-background)',
 		width,
 		minWidth: width,
 
 		...props.sx,
-		...props.props
-	}}>{props.children}</MosaicDataTableCellRoot>
+		...propsSx
+	}}>{props.children}</Cell>
 }
 
 const usePinnedStyle = (store: PinnedColumnsStore, column: ColumnDef<any>, columns: Array<ColumnDef<any>>) => {
 
-	const { breakpoints } = useTheme();
+	const breakpoints = useMosaicDataTableBreakpoints();
 	const query = getPinMediaQuery(column.pin, breakpoints);
 
 	return useSyncExternalStore(

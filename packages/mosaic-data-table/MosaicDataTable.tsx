@@ -1,19 +1,21 @@
-import { BoxProps, GlobalStyles, Table, TableContainer, TableProps } from "@mui/material";
-import { HTMLAttributes, memo, PropsWithChildren, useEffect, useMemo, useRef } from "react";
+import { memo, PropsWithChildren, useEffect, useMemo, useRef } from "react";
+import { defaultSlots } from "./components/default-slots";
+import { GridContext, PluginMapContext } from "./components/grid-context";
+import { useStableList } from "./hooks/useStable";
 import { MosaicDataTableBody } from "./MosaicDataTableBody";
 import { MosaicDataTableHead } from "./MosaicDataTableHead";
-import { MosaicDataTableRoot } from "./style";
-import { ColumnDef, GridApi, MosaicDataTableGridColumnsPlugin, MosaicDataTableProps, MosaicDataTablePropsPlugin } from "./types/table-types";
+import { ColumnDef, GridApi, MosaicDataTableGridColumnsPlugin, MosaicDataTableProps, MosaicDataTablePropsPlugin, PluginMap, TableElementProps } from "./types/table-types";
+import { defaultBreakpoints } from "./util/breakpoints";
 import { getPluginMap } from "./util/filterGridPlugins";
 import { MemoStore } from "./util/MemoStore";
+import { getStatedRowId, RowIds } from "./util/row-ids";
 
-type MosaicDataTableExtendedProps<T> = MosaicDataTableProps<T> & 
-										BoxProps &
-   									    Omit<HTMLAttributes<HTMLDivElement>, keyof MosaicDataTableProps<T>>;
+const MosaicDataTableComponent = <T extends any,>(props: PropsWithChildren<MosaicDataTableProps<T>>) => {
 
-const MosaicDataTableComponent = <T extends any,>(props: PropsWithChildren<MosaicDataTableExtendedProps<T>>) => {
+	const { caption, items, headCells, plugins, children, getRowId, slots, breakpoints = defaultBreakpoints, ...rest } = props;
 
-	const { caption, items, headCells, plugins, children, ...rest } = props;
+    const gridContext = useMemo(() => ({ slots: { ...defaultSlots, ...slots }, breakpoints }), [slots, breakpoints]);
+    const { Root, Container, Table } = gridContext.slots;
 
     useEffect(() => {
         plugins?.forEach((plugin) => {
@@ -22,7 +24,10 @@ const MosaicDataTableComponent = <T extends any,>(props: PropsWithChildren<Mosai
     }, [plugins]);
 
     const memoStore = useRef(new MemoStore());
-    const pluginMap = useMemo(() => getPluginMap(plugins), [...plugins ?? []]);
+    const stablePlugins = useStableList(plugins ?? []);
+    const previousPluginMap = useRef<PluginMap | undefined>(undefined);
+    const pluginMap = useMemo(() => getPluginMap(stablePlugins, previousPluginMap.current), [stablePlugins]);
+    previousPluginMap.current = pluginMap;
     
     const columns = useMemo((): Array<ColumnDef<any>> => {
 
@@ -33,11 +38,13 @@ const MosaicDataTableComponent = <T extends any,>(props: PropsWithChildren<Mosai
             return cellContent ?? [];
         }, visibleHeadCells);
 
-    }, [...pluginMap.gridColumns, headCells]);
+    }, [pluginMap.gridColumns, headCells]);
 
-    useEffect(() => {
-        memoStore.current.clear();
-    }, [items]);
+    // Before the rows render, so it drops what the previous items left and not what these are about to store
+    useMemo(() => memoStore.current.clear(), [items]);
+
+    const rowIdsRef = useRef(new RowIds());
+    const rowIds = useMemo(() => rowIdsRef.current.resolve(items ?? [], getRowId), [items, getRowId]);
 
     const gridApi = useRef<GridApi>({} as GridApi);
     gridApi.current.items = items;
@@ -45,10 +52,11 @@ const MosaicDataTableComponent = <T extends any,>(props: PropsWithChildren<Mosai
     gridApi.current.plugins = plugins || [];
     gridApi.current.pluginMap = pluginMap;
     gridApi.current.memoStore = memoStore.current;
+    gridApi.current.getRowId = (row) => getStatedRowId(row, getRowId);
 
     const tableProps = useMemo(() => {
 
-        return pluginMap.tableProps.reduce((acc: TableProps, plugin: MosaicDataTablePropsPlugin) => {
+        return pluginMap.tableProps.reduce((acc: TableElementProps, plugin: MosaicDataTablePropsPlugin) => {
             const tableProps = plugin.getTableProps({gridApi:gridApi.current});
             return {
                 ...acc,
@@ -56,45 +64,32 @@ const MosaicDataTableComponent = <T extends any,>(props: PropsWithChildren<Mosai
             }
         }, {});
 
-    }, [...pluginMap.tableProps]);
+    }, [pluginMap.tableProps]);
 
-    return (<>
+    return (
+        <GridContext.Provider value={gridContext}>
+            <PluginMapContext.Provider value={pluginMap}>
+                <Root {...rest} className={`MosaicDataTable-root ${rest.className || ''}`}>
+                    <Container className="MosaicDataTable-container">
+                        <Table aria-label={caption} {...tableProps}>
+                            <caption>{caption}</caption>
 
-        <GlobalStyles styles={{
-            'html': {
-                '--mui-palette-MosaicDataTable-background': 'var(--mui-palette-background-paper)',  
-                '--mui-palette-MosaicDataTable-highlight': 'color-mix(in srgb, rgb(var(--mui-palette-primary-mainChannel)), transparent 70%)',
-                '--mui-palette-MosaicDataTable-rowHover': 'color-mix(in srgb, rgb(var(--mui-palette-background-paperChannel)), var(--mui-palette-common-onBackground) 7%)',
-                '--mui-palette-MosaicDataTable-extraRow': 'color-mix(in srgb, rgb(var(--mui-palette-primary-mainChannel)), var(--mui-palette-background-paper) 90%)',
-            }
-        }} />
+                            <MosaicDataTableHead
+                                headCells={columns}
+                                gridApi={gridApi}
+                            />
 
-        <MosaicDataTableRoot 
-			{...rest}
-			className={`MosaicDataTable-root ${rest.className || ''}`}
-			>
-     
-                <TableContainer>
-               
-                    <Table sx={{ height: '100%' }} aria-labelledby="tableTitle" size="medium" {...tableProps}>
-                        <caption>{props.caption}</caption>
-                     
-                        <MosaicDataTableHead
-                            headCells={columns}
-                            gridApi={gridApi}
-                        />
-
-                        <MosaicDataTableBody
-                            columns={columns}
-                            gridApi={gridApi}
-                            items={items}
-                        />
-                        
-                    </Table>
-                </TableContainer>
-
-        </MosaicDataTableRoot>
-        </>
+                            <MosaicDataTableBody
+                                columns={columns}
+                                gridApi={gridApi}
+                                items={items}
+                                rowIds={rowIds}
+                            />
+                        </Table>
+                    </Container>
+                </Root>
+            </PluginMapContext.Provider>
+        </GridContext.Provider>
     )
 }
 

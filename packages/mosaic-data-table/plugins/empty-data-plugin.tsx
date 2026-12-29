@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { GridApi, ColumnDef, MosaicDataTableBodyRenderPlugin } from "../types/table-types";
-import { Box, TableBody, TableBodyProps, TableCell, TableRow } from "@mui/material";
+import { useMosaicDataTableSlots } from "../components/grid-context";
 
 
 export const EmptyDataPlugin = ({
@@ -21,27 +21,25 @@ export const EmptyDataPlugin = ({
                 return null;
             }
 
-            return <TableBody>
-                <TableRow>
-                    <TableCell colSpan={headCells.length} sx={{ borderWidth: 0 }}>
-                        <Box sx={{
-                            height: '150px',
-                            pointerEvents: 'none'
-                        }}>
-                            <Box sx={{
-                                padding: '60px',
-                                position: 'absolute',
-                                left: '50%',
-                                transform: 'translateX(-50%)',
-                                pointerEvents: 'none'
-                            }}>
-                                {content}
-                            </Box>
-                        </Box>
-                    </TableCell>
-                </TableRow>
-            </TableBody>
+            return <EmptyBody columns={headCells.length} content={content} />
         }
 
     }
-}   
+}
+
+const EmptyBody = ({ columns, content }: { columns: number, content: ReactNode }) => {
+
+    const { Body, PlainRow, BodyCell } = useMosaicDataTableSlots();
+
+    return (
+        <Body>
+            <PlainRow>
+                <BodyCell colSpan={columns} sx={{ padding: '16px' }}>
+                    <div className="MosaicDataTable-empty">
+                        <div className="MosaicDataTable-empty-content">{content}</div>
+                    </div>
+                </BodyCell>
+            </PlainRow>
+        </Body>
+    );
+}

@@ -1,8 +1,6 @@
-import { Box, TableCellProps } from '@mui/material'
-import { SxProps, Theme } from '@mui/material/styles'
 import React, { ReactNode, useMemo } from 'react'
-import { MosaicDataTableCellRoot } from './style'
-import { ColumnDef, GridApi, MosaicDataTableHeadCellContentRenderPlugin, MosaicDataTableHeadCellStylePlugin, MosaicDataTableHeadRowCellPropsPlugin } from './types/table-types'
+import { useMosaicDataTableSlots, usePluginMap } from './components/grid-context'
+import { CellElementProps, ColumnDef, GridApi, GridStyle, MosaicDataTableHeadCellContentRenderPlugin, MosaicDataTableHeadCellStylePlugin, MosaicDataTableHeadRowCellPropsPlugin } from './types/table-types'
 import { filterGridPluginsByColumnScope } from './util/filterGridPlugins'
 
 export const MosaicDataTableHeadCell = <T,>(props: {
@@ -11,12 +9,13 @@ export const MosaicDataTableHeadCell = <T,>(props: {
 	caller: string;
 }) => {
 
-	const pluginMap = props.gridApi.current.pluginMap
+	const { HeadCell } = useMosaicDataTableSlots();
+	const pluginMap = usePluginMap();
 	// A cell can depend on the other columns (ex: pinned offsets), so it is rebuilt when they change
 	const columns = props.gridApi.current.columns
 
-	const cellStyle = useMemo((): SxProps<Theme> => {
-		return pluginMap.headCellStyle.reduce((acc: SxProps<Theme>, plugin: MosaicDataTableHeadCellStylePlugin) => {
+	const cellStyle = useMemo((): GridStyle => {
+		return pluginMap.headCellStyle.reduce((acc: GridStyle, plugin: MosaicDataTableHeadCellStylePlugin) => {
 			const cellStyle = plugin.getHeadCellStyle?.({ headcell: props.headCell, gridApi: props.gridApi.current, caller: props.caller });
 			return {
 				...acc,
@@ -26,14 +25,14 @@ export const MosaicDataTableHeadCell = <T,>(props: {
 	}, [pluginMap.headCellStyle, props.headCell, props.caller]);
 
 	const cellProps = useMemo(() => {
-		return pluginMap.headRowCellProps.reduce((acc: TableCellProps, plugin: MosaicDataTableHeadRowCellPropsPlugin) => {
-			const headRowCellProps = plugin.getHeadRowCellProps({ columnDef: props.headCell, gridApi: props.gridApi.current });
+		return pluginMap.headRowCellProps.reduce((acc: CellElementProps, plugin: MosaicDataTableHeadRowCellPropsPlugin) => {
+			const headRowCellProps = plugin.getHeadRowCellProps({ columnDef: props.headCell, gridApi: props.gridApi.current, caller: props.caller });
 			return {
 				...acc,
 				...headRowCellProps
 			}
 		}, {});
-	}, [pluginMap.headRowCellProps, props.headCell]);
+	}, [pluginMap.headRowCellProps, props.headCell, props.caller]);
 
 	const contentRenderPlugins = useMemo((): MosaicDataTableHeadCellContentRenderPlugin[] => {
 		return filterGridPluginsByColumnScope<MosaicDataTableHeadCellContentRenderPlugin>(pluginMap.headCellContentRender, 'renderHeadCellContentColumnScope', props.headCell.id);
@@ -41,9 +40,9 @@ export const MosaicDataTableHeadCell = <T,>(props: {
 
 	const cellContent = useMemo(() => {
 		const initialContent = props.caller == 'mosaic-data-table' ? typeof props.headCell.header === 'function' ? props.headCell.header() : props.headCell.header : '';
-		const initialBoxContent = (<Box className="MosaicDataTable-headcell-data">{initialContent}</Box>)
+		const initialBoxContent = (<div className="MosaicDataTable-headcell-data">{initialContent}</div>)
 
-		return pluginMap.headCellContentRender.reduce((acc: ReactNode | null, plugin: MosaicDataTableHeadCellContentRenderPlugin) => {
+		return contentRenderPlugins.reduce((acc: ReactNode | null, plugin: MosaicDataTableHeadCellContentRenderPlugin) => {
 			const cellContent = plugin.renderHeadCellContent?.({ headcell: props.headCell, gridApi: props.gridApi.current, caller: props.caller, children: acc });
 			return cellContent;
 		}, initialBoxContent);
@@ -69,10 +68,9 @@ export const MosaicDataTableHeadCell = <T,>(props: {
 
 		// Default cell rendering
 		return (
-			<MosaicDataTableCellRoot
+			<HeadCell
 				key={props.headCell.id as string}
 				align="left"
-				padding="normal"
 				sx={{
 					minWidth: props.headCell.width,
 					width: props.headCell.width,
@@ -81,10 +79,10 @@ export const MosaicDataTableHeadCell = <T,>(props: {
 				{...cellProps}
 			>
 				{cellContent}
-			</MosaicDataTableCellRoot>
+			</HeadCell>
 		);
 
-	}, [pluginMap.headCellRender, props.headCell, props.caller, cellContent, cellProps, cellStyle, columns]);
+	}, [pluginMap.headCellRender, props.headCell, props.caller, cellContent, cellProps, cellStyle, columns, HeadCell]);
 
 	return getCell;
 }

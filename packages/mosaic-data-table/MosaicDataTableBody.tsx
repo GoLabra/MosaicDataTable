@@ -1,20 +1,21 @@
-import { TableBody, TableBodyProps } from "@mui/material";
 import React, { useCallback, useMemo } from "react";
+import { useMosaicDataTableSlots, usePluginMap } from "./components/grid-context";
 import { MosaicDataTableBodyRow } from "./MosaicDataTableBodyRow";
-import { ColumnDef, GridApi, MosaicDataTableBodyPropsPlugin } from "./types/table-types";
-import { hash } from "./util/hash-function";
+import { ColumnDef, GridApi, MosaicDataTableBodyPropsPlugin, SectionElementProps } from "./types/table-types";
 
 interface MosaicDataTableBodyProps<T> {
     columns: ColumnDef<T>[];
     gridApi: React.MutableRefObject<GridApi>;
     items: T[] | null;
+    rowIds: string[];
 }
 
 export function MosaicDataTableBody<T>(props: MosaicDataTableBodyProps<T>) {
-    const pluginMap = props.gridApi.current.pluginMap
+    const { Body } = useMosaicDataTableSlots();
+    const pluginMap = usePluginMap();
 
     const bodyProps = useMemo(() => {
-        return pluginMap.bodyProps.reduce((acc: TableBodyProps, plugin: MosaicDataTableBodyPropsPlugin) => { 
+        return pluginMap.bodyProps.reduce((acc: SectionElementProps, plugin: MosaicDataTableBodyPropsPlugin) => { 
             const bodyProps = plugin.getBodyProps({ gridApi: props.gridApi.current});
             return {
                 ...acc,
@@ -41,8 +42,8 @@ export function MosaicDataTableBody<T>(props: MosaicDataTableBodyProps<T>) {
     const bodyRowsChildren = useMemo(() => (
         <>
             {getExtraRowsStart}
-            {(props.items ?? []).map((row) => {
-                const rowKey = hash(JSON.stringify(row));
+            {(props.items ?? []).map((row, index) => {
+                const rowKey = props.rowIds[index];
                 return (
                     <MosaicDataTableBodyRow
                         key={rowKey}
@@ -55,7 +56,7 @@ export function MosaicDataTableBody<T>(props: MosaicDataTableBodyProps<T>) {
             })}
             {getExtraRowsEnd}
         </>
-    ), [getExtraRowsStart, props.items, props.columns, props.gridApi, getExtraRowsEnd]);
+    ), [getExtraRowsStart, props.items, props.rowIds, props.columns, props.gridApi, getExtraRowsEnd]);
 
     // Optimized getTableBody function with better memoization
     const getTableBody = useCallback((params: { children?: React.ReactNode }) => {
@@ -75,11 +76,11 @@ export function MosaicDataTableBody<T>(props: MosaicDataTableBodyProps<T>) {
 
         // Default body rendering
         return (
-            <TableBody {...bodyProps}>
+            <Body {...bodyProps}>
                 {params.children}
-            </TableBody>
+            </Body>
         );
-    }, [pluginMap.bodyRender, props.columns, props.items, bodyProps]);
+    }, [pluginMap.bodyRender, props.columns, props.items, bodyProps, Body]);
 
     // Memoize the final result to prevent unnecessary re-renders
     const tableBodyElement = useMemo(() => 

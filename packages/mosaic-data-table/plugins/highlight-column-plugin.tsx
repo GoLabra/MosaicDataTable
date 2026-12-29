@@ -1,7 +1,5 @@
 import { ReactNode } from "react";
 import { GridApi, ColumnDef, MosaicDataTableBodyCellContentRenderPlugin, MosaicDataTableHeadCellContentRenderPlugin } from "../types/table-types";
-import { DockedDiv } from "../style";
-import { alpha, Theme } from '@mui/material/styles';
 
 export const HighlightColumnPlugin = (props: {
     isColumnHighlighted?: (headCellId: string) => boolean;
@@ -16,10 +14,8 @@ export const HighlightColumnPlugin = (props: {
                 return children;
             }
 
-            return gridApi.memoStore.memoFunction(`padding-body${headcell.id}`, (children: ReactNode) => (
-                <DockedDiv className="MuiTableCellDockedDiv-root" sx={{
-                    backgroundColor: 'var(--mui-palette-MosaicDataTable-highlight)'
-                }}> {children} </DockedDiv>
+            return gridApi.memoStore.memoFunction(`highlight-column-head-${headcell.id}`, (children: ReactNode) => (
+                <div className="MosaicDataTable-docked MosaicDataTable-highlight"> {children} </div>
             ))(children);
         },
         renderBodyCellContent: ({headcell, rowId, gridApi, children}) => {
@@ -28,10 +24,8 @@ export const HighlightColumnPlugin = (props: {
                 return children;
             }
 
-            return gridApi.memoStore.memoFunction(`padding-body-${headcell.id}-${rowId}`, (children: ReactNode) => (
-                <DockedDiv className="MuiTableCellDockedDiv-root" sx={{
-                    backgroundColor: 'var(--mui-palette-MosaicDataTable-highlight)'
-                }}> {children} </DockedDiv>
+            return gridApi.memoStore.memoFunction(`highlight-column-body-${headcell.id}-${rowId}`, (children: ReactNode) => (
+                <div className="MosaicDataTable-docked MosaicDataTable-highlight"> {children} </div>
             ))(children);
         }
     }

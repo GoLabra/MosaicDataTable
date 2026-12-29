@@ -1,7 +1,7 @@
 {
     "name": "mosaic-data-table",
-    "version": "0.0.80",
-    "description": "React DataTable component with Material-UI",
+    "version": "0.1.0",
+    "description": "Plugin-based React data table, with an optional Material UI integration",
     "repository": {
         "type": "git",
         "url": "https://github.com/GoLabra/MosaicDataTable.git"
@@ -18,8 +18,43 @@
     "main": "./dist/index.js",
     "module": "./dist/index.mjs",
     "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "import": {
+                "types": "./dist/index.d.mts",
+                "default": "./dist/index.mjs"
+            },
+            "require": {
+                "types": "./dist/index.d.ts",
+                "default": "./dist/index.js"
+            }
+        },
+        "./mui": {
+            "import": {
+                "types": "./dist/mui.d.mts",
+                "default": "./dist/mui.mjs"
+            },
+            "require": {
+                "types": "./dist/mui.d.ts",
+                "default": "./dist/mui.js"
+            }
+        },
+        "./styles.css": "./styles.css",
+        "./package.json": "./package.json"
+    },
+    "typesVersions": {
+        "*": {
+            "mui": [
+                "./dist/mui.d.ts"
+            ]
+        }
+    },
+    "sideEffects": [
+        "*.css"
+    ],
     "files": [
-        "dist"
+        "dist",
+        "styles.css"
     ],
     "scripts": {
         "typecheck": "tsc --noEmit",
@@ -37,6 +72,23 @@
         "@mui/x-date-pickers": "^7.11.0 || ^8.0.0 || ^9.0.0",
         "react": "^18 || ^19",
         "react-dom": "^18 || ^19"
+    },
+    "peerDependenciesMeta": {
+        "@emotion/react": {
+            "optional": true
+        },
+        "@emotion/styled": {
+            "optional": true
+        },
+        "@mui/icons-material": {
+            "optional": true
+        },
+        "@mui/material": {
+            "optional": true
+        },
+        "@mui/x-date-pickers": {
+            "optional": true
+        }
     },
     "devDependencies": {
         "@types/react": "^19.3.4",

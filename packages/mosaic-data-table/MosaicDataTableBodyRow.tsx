@@ -1,10 +1,8 @@
 import { ReactNode, useCallback, useMemo } from "react";
-import { GridApi, ColumnDef, MosaicDataTableBodyRowStylePlugin, MosaicDataTableBodyRowPropsPlugin, } from "./types/table-types";
+import { GridApi, ColumnDef, MosaicDataTableBodyRowStylePlugin, MosaicDataTableBodyRowPropsPlugin, GridStyle, RowElementProps } from "./types/table-types";
 import React from "react";
-import { SxProps, Theme } from "@mui/material/styles";
-import { MosaicDataTableRowRoot } from "./style";
-import { TableRowProps } from "@mui/material";
-import { MosaicDataTableBodyRowCell } from "./MosaicDataTableBodyRowCell";
+import { useMosaicDataTableSlots, usePluginMap } from "./components/grid-context";
+import { BodyCellPlugins, MosaicDataTableBodyRowCell } from "./MosaicDataTableBodyRowCell";
 
 
 export function MosaicDataTableBodyRow<T>(props: {
@@ -14,11 +12,12 @@ export function MosaicDataTableBodyRow<T>(props: {
     gridApi: React.MutableRefObject<GridApi>;
 }) {
     const { row, headCells } = props
+    const { BodyRow } = useMosaicDataTableSlots();
 
-    const pluginMap = props.gridApi.current.pluginMap
+    const pluginMap = usePluginMap();
 
-    const getRowStyle = useMemo((): SxProps<Theme> => {
-        return pluginMap.bodyRowStyle.reduce((acc: SxProps<Theme>, plugin: MosaicDataTableBodyRowStylePlugin) => {
+    const getRowStyle = useMemo((): GridStyle => {
+        return pluginMap.bodyRowStyle.reduce((acc: GridStyle, plugin: MosaicDataTableBodyRowStylePlugin) => {
             const rowStyle = plugin.getBodyRowStyle?.({ row, gridApi: props.gridApi.current });
             return {
                 ...acc,
@@ -28,7 +27,7 @@ export function MosaicDataTableBodyRow<T>(props: {
     }, [pluginMap.bodyRowStyle, row]);
 
     const bodyRowPropsPlugin = useMemo(() => {
-        return pluginMap.bodyRowProps.reduce((acc: TableRowProps, plugin: MosaicDataTableBodyRowPropsPlugin) => {
+        return pluginMap.bodyRowProps.reduce((acc: RowElementProps, plugin: MosaicDataTableBodyRowPropsPlugin) => {
             const bodyRowProps = plugin.getBodyRowProps({ row, gridApi: props.gridApi.current });
             return {
                 ...acc,
@@ -36,6 +35,14 @@ export function MosaicDataTableBodyRow<T>(props: {
             }
         }, {});
     }, [pluginMap.bodyRowProps, row]);
+
+    // Handed down instead of read by the cells, so that only a plugin about cells renders them again
+    const cellPlugins = useMemo((): BodyCellPlugins => ({
+        bodyCellContentRender: pluginMap.bodyCellContentRender,
+        bodyCellRender: pluginMap.bodyCellRender,
+        bodyCellStyle: pluginMap.bodyCellStyle,
+        bodyRowCellProps: pluginMap.bodyRowCellProps,
+    }), [pluginMap.bodyCellContentRender, pluginMap.bodyCellRender, pluginMap.bodyCellStyle, pluginMap.bodyRowCellProps]);
 
     // Memoize the children to prevent unnecessary re-creation
     const bodyCellsChildren = useMemo(() => (
@@ -47,10 +54,11 @@ export function MosaicDataTableBodyRow<T>(props: {
                     rowId={props.rowId}
                     headCell={h}
                     gridApi={props.gridApi}
+                    plugins={cellPlugins}
                 />
             ))}
         </>
-    ), [headCells, row, props.rowId, props.gridApi]);
+    ), [headCells, row, props.rowId, props.gridApi, cellPlugins]);
 
     // Optimized getRow function with better memoization
     const getRow = useCallback((params: { children?: ReactNode }) => {
@@ -58,6 +66,7 @@ export function MosaicDataTableBodyRow<T>(props: {
         for (const plugin of pluginMap.bodyRowRender) {
             const bodyRow = plugin.renderBodyRow?.({ 
                 row, 
+                rowId: props.rowId,
                 gridApi: props.gridApi.current, 
                 props: bodyRowPropsPlugin, 
                 sx: getRowStyle, 
@@ -70,16 +79,16 @@ export function MosaicDataTableBodyRow<T>(props: {
 
         // Default row rendering
         return (
-            <MosaicDataTableRowRoot
+            <BodyRow
                 hover
                 tabIndex={-1}
                 sx={getRowStyle} 
                 {...bodyRowPropsPlugin}
             >
                 {params.children}
-            </MosaicDataTableRowRoot>
+            </BodyRow>
         );
-    }, [pluginMap.bodyRowRender, row, bodyRowPropsPlugin, getRowStyle]);
+    }, [pluginMap.bodyRowRender, row, props.rowId, bodyRowPropsPlugin, getRowStyle, BodyRow]);
 
     // Memoize the final result to prevent unnecessary re-renders
     const rowElement = useMemo(() => 

@@ -1,5 +1,5 @@
-import type { Breakpoints } from "@mui/material/styles";
 import { ColumnDef, Listener, PinProps } from "../types/table-types";
+import { Breakpoints, toMediaCondition } from "./breakpoints";
 
 // Fallback width used both for rendering and for sticky offset math when a pinned column has no width
 export const DEFAULT_PINNED_COLUMN_WIDTH = 40;
@@ -17,7 +17,7 @@ export const getPinMediaQuery = (pin: ColumnDef["pin"], breakpoints: Breakpoints
 	if (typeof pin !== 'object' || pin.responsiveBreakpoint == null) {
 		return undefined;
 	}
-	return breakpoints[pin.direction ?? 'down'](pin.responsiveBreakpoint).replace(/^@media\s*/i, '');
+	return toMediaCondition(breakpoints[pin.direction ?? 'down'](pin.responsiveBreakpoint));
 }
 
 /**

@@ -1,7 +1,6 @@
 import { ReactNode } from "react";
 import { GridApi, ColumnDef, MosaicDataTableBodyRenderPlugin, MosaicDataTableGridColumnsPlugin } from "../types/table-types";
-import { DockedDiv, MosaicDataTableCellRoot } from "../style";
-import { Skeleton, TableBody, TableBodyProps, TableCell, TableRow } from "@mui/material";
+import { useMosaicDataTableSlots } from "../components/grid-context";
 
 export const SkeletonLoadingPlugin = ({
     isLoading,
@@ -36,13 +35,16 @@ export const SkeletonLoadingPlugin = ({
 
 			const rowsNumber = rows?.length ?? 0;
  
-            return <TableBody>
-                {isLoading && (<SkeletonRows columns={headCells.length} rows={ rowsNumber === 0 ? rowsWhenEmpty : Math.min(rowsNumber, maxRowsWhenNotEmpty ?? rowsNumber)} />)}
-            </TableBody>
+            return <SkeletonBody columns={headCells.length} rows={rowsNumber === 0 ? rowsWhenEmpty : Math.min(rowsNumber, maxRowsWhenNotEmpty ?? rowsNumber)} />
         }
     }
 }
 
+
+const SkeletonBody = (props: SkeletonRowsProps) => {
+    const { Body } = useMosaicDataTableSlots();
+    return <Body><SkeletonRows {...props} /></Body>;
+}
 
 interface SkeletonRowsProps {
     columns: number;
@@ -52,22 +54,23 @@ interface SkeletonRowsProps {
 export const SkeletonRows = (props: SkeletonRowsProps) => {
 
     const { columns, rows, cellHeight } = props;
+    const { PlainRow, BodyCell, Skeleton } = useMosaicDataTableSlots();
 
     return (
         Array.from({ length: rows }).map((_, rowIndex) => (
-            <TableRow key={`row-${rowIndex}`}>
+            <PlainRow key={`row-${rowIndex}`}>
 
                 {Array.from({ length: columns }).map((_, cellIndex) => (
-                    <MosaicDataTableCellRoot key={`cell-${rowIndex}-${cellIndex}`} sx={{
+                    <BodyCell key={`cell-${rowIndex}-${cellIndex}`} sx={{
                         ...(!!cellHeight && { height: cellHeight })
                     }}>
-                        <DockedDiv className="MuiTableCellDockedDiv-root" sx={{ padding: '5px 10px' }}>
-                            <Skeleton variant="text" sx={{ fontSize: '1rem', flexGrow: 1 }} />
-                        </DockedDiv>
-                    </MosaicDataTableCellRoot>
+                        <div className="MosaicDataTable-docked MosaicDataTable-skeleton-cell">
+                            <Skeleton />
+                        </div>
+                    </BodyCell>
                 ))
                 }
-            </TableRow>
+            </PlainRow>
         ))
     )
 }

@@ -1,10 +1,6 @@
 import { PropsWithChildren, ReactNode, useCallback, useMemo, useState, useSyncExternalStore } from "react";
-import { GridApi, ColumnDef, MosaicDataTableBodyCellContentRenderPlugin, MosaicDataTableBodyRowRenderPlugin, MosaicDataTableGridColumnsPlugin, Listener } from "../types/table-types";
-import { Box, Button, Checkbox, IconButton, TableBodyProps, TableCell, TableRow, TableRowProps } from "@mui/material";
-import { SxProps, Theme } from "@mui/material/styles";
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import ExpandLessIcon from '@mui/icons-material/ExpandLess'
-import { MosaicDataTableCellRoot, MosaicDataTableRowRoot } from "../style";
+import { GridApi, GridStyle, ColumnDef, RowElementProps, MosaicDataTableBodyCellContentRenderPlugin, MosaicDataTableBodyRowRenderPlugin, MosaicDataTableGridColumnsPlugin, Listener } from "../types/table-types";
+import { useMosaicDataTableSlots } from "../components/grid-context";
 
 type DetailState<T> = {
 	isOpen: boolean;
@@ -69,10 +65,7 @@ export function createRowDetailStore<T>(): RowDetailStore {
 			return rowDetailState && rowDetailState.isOpen || false;
 		},
 		open(key: string) {
-			const rowDetailState = rowDetailStore.get(key);
-			if (!rowDetailState) {
-				return;
-			}
+			const rowDetailState = rowDetailStore.get(key) ?? DEFAULT_EXPANSION_INFO;
 			rowDetailStore.set(key, {
 				...rowDetailState,
 				isOpen: true
@@ -145,7 +138,8 @@ const sys_expansion: ColumnDef = {
 
 export const RowDetailPlugin = (props: {
 	showExpanderButton?: boolean,
-	onGetRowId: (row: any) => string,
+	/** Defaults to the table's `getRowId`, then the row's `id` */
+	onGetRowId?: (row: any) => string,
 	rowDetailStore: RowDetailStore,
 	getExpansionNode: (row: any, params: any) => ReactNode
 	
@@ -166,62 +160,53 @@ export const RowDetailPlugin = (props: {
 			])(headCells);
 		},
 		renderBodyCellContentColumnScope: 'sys_expansion',
-		renderBodyCellContent: ({ headcell, row, rowId, gridApi, children }) => {
+		renderBodyCellContent: ({ headcell, row, rowId: gridRowId, gridApi, children }) => {
 
 			if (row && row['sys_extra_row']) {
 				return children;
 			}
 
 			if (headcell.id == 'sys_expansion') {
-				const rowId = props.onGetRowId?.(row) ?? null;
-				return (<ExpandButton rowId={rowId} rowDetailStore={props.rowDetailStore} />);
+				const rowId = (props.onGetRowId?.(row) ?? gridApi.getRowId(row) ?? gridRowId) as string;
+				return (<RowExpandButton rowId={rowId} rowDetailStore={props.rowDetailStore} />);
 			}
 
 			return children;
 		},
-		renderBodyRow: ({ row, gridApi, props: rowProps, sx, children }) => {
-			const rowId = props.onGetRowId?.(row) ?? null;
+		renderBodyRow: ({ row, rowId: gridRowId, gridApi, props: rowProps, sx, children }) => {
+			const rowId = (props.onGetRowId?.(row) ?? gridApi.getRowId(row) ?? gridRowId) as string;
 			return (<Expander row={row} rowId={rowId} children={children} sx={sx} rowProps={rowProps} rowDetailStore={props.rowDetailStore} getExpansionNode={props.getExpansionNode} />);
 		}
 	}
 }
 
-const Expander = (props: { row: any, rowId: string, children: ReactNode, sx: SxProps<Theme>, rowProps: TableRowProps, rowDetailStore: RowDetailStore, getExpansionNode: (row: any, params: any) => ReactNode }) => {
+const Expander = (props: { row: any, rowId: string, children: ReactNode, sx: GridStyle, rowProps: RowElementProps, rowDetailStore: RowDetailStore, getExpansionNode: (row: any, params: any) => ReactNode }) => {
 
+	const { BodyRow, BodyCell } = useMosaicDataTableSlots();
 	const expansionInfo = useRowDetails(props.rowDetailStore, props.rowId);
 
 	return (
 		<>
-			<MosaicDataTableRowRoot key={props.rowId} hover tabIndex={-1} sx={props.sx} {...props.rowProps}>{props.children}</MosaicDataTableRowRoot>
+			<BodyRow key={props.rowId} hover tabIndex={-1} sx={props.sx} {...props.rowProps}>{props.children}</BodyRow>
 
 			{expansionInfo?.isOpen && (
-				<MosaicDataTableRowRoot key={`${props.rowId}-expansion`}
+				<BodyRow key={`${props.rowId}-expansion`}
 					tabIndex={-1}
 					sx={{position: 'inherit'}}>
-					<MosaicDataTableCellRoot colSpan={100}>
+					<BodyCell colSpan={100}>
 						{props.getExpansionNode(props.row, expansionInfo.params)}
-					</MosaicDataTableCellRoot>
-			</MosaicDataTableRowRoot>)}
+					</BodyCell>
+			</BodyRow>)}
 		</>
 	)
 }
 
-const ExpandButton = (props: { rowId: string, rowDetailStore: RowDetailStore }) => {
+const RowExpandButton = (props: { rowId: string, rowDetailStore: RowDetailStore }) => {
 
+	const { ExpandButton } = useMosaicDataTableSlots();
 	const expansionInfo = useRowDetails(props.rowDetailStore, props.rowId);
 
-	return (<Box sx={{ textAlign: 'center' }}>
-
-		<IconButton
-			onClick={() => props.rowDetailStore.toggle(props.rowId)}
-			size="medium"
-			sx={{ m: '0 3px' }}
-			aria-label="Actions"
-			aria-haspopup="menu"
-			id={`user-menu-btn`}
-		>
-			{expansionInfo.isOpen ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-
-		</IconButton>
-	</Box>);
+	return (<div className="MosaicDataTable-control">
+		<ExpandButton open={expansionInfo.isOpen} onClick={() => props.rowDetailStore.toggle(props.rowId)} />
+	</div>);
 }

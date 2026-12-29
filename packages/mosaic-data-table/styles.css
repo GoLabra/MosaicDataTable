@@ -1,0 +1,218 @@
+/*
+ * Look of the grid without a UI kit (`mosaic-data-table/mui` brings its own).
+ *
+ * Override on any ancestor or on the table itself:
+ *   --mdt-color, --mdt-background, --mdt-primary, --mdt-divider,
+ *   --mdt-highlight, --mdt-row-hover, --mdt-extra-row
+ *
+ * The defaults match the Material UI version and follow the page's `color-scheme`, light or dark.
+ */
+.MosaicDataTable-root {
+	--_mdt-color: var(--mdt-color, CanvasText);
+	--_mdt-background: var(--mdt-background, Canvas);
+	--_mdt-primary: var(--mdt-primary, #1976d2);
+	--_mdt-divider: var(--mdt-divider, color-mix(in srgb, var(--_mdt-color), transparent 88%));
+	--_mdt-highlight: var(--mdt-highlight, color-mix(in srgb, var(--_mdt-primary), transparent 70%));
+	--_mdt-row-hover: var(--mdt-row-hover, color-mix(in srgb, var(--_mdt-background), var(--_mdt-color) 7%));
+	--_mdt-extra-row: var(--mdt-extra-row, color-mix(in srgb, var(--_mdt-primary), var(--_mdt-background) 90%));
+
+	position: relative;
+	width: 100%;
+	color: var(--_mdt-color);
+	background-color: var(--_mdt-background);
+	font-size: 0.875rem;
+	line-height: 1.43;
+}
+
+/*
+ * MUI's colors: #fff, #212121 and #1976d2 on a light page, #121212, #fff and #90caf9 on a dark one.
+ * `Canvas` alone tells which page it is: its dark shade is another one in every browser, and bundlers rewrite
+ * `light-dark()` in a way that breaks it here.
+ */
+@supports (color: oklch(from Canvas l c h)) {
+	.MosaicDataTable-root {
+		/* 1 on a light page, 0 on a dark one. `l` is the lightness of `Canvas`, where this is used. */
+		--_mdt-is-light: clamp(0, (l - 0.5) * 1000, 1);
+		--_mdt-color: var(--mdt-color, oklch(from Canvas calc(1.0000 - 0.7522 * var(--_mdt-is-light)) 0 0));
+		--_mdt-background: var(--mdt-background, oklch(from Canvas calc(0.1822 + 0.8178 * var(--_mdt-is-light)) 0 0));
+		--_mdt-primary: var(--mdt-primary, oklch(from Canvas calc(0.8163 - 0.2518 * var(--_mdt-is-light)) calc(0.0896 + 0.0737 * var(--_mdt-is-light)) calc(243.62 + 9.65 * var(--_mdt-is-light))));
+	}
+}
+
+.MosaicDataTable-container {
+	width: 100%;
+	overflow-x: auto;
+}
+
+.MosaicDataTable-table {
+	width: 100%;
+	height: 100%;
+	/* Not `collapse`: Firefox paints the background of a cell over the line above it */
+	border-collapse: separate;
+	border-spacing: 0;
+}
+
+.MosaicDataTable-table > caption,
+.MosaicDataTable-visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+.MosaicDataTable-cell {
+	height: 100%;
+	padding: 0;
+	border: 0;
+	text-align: left;
+	background-color: var(--_mdt-background);
+}
+
+.MosaicDataTable-head-row > .MosaicDataTable-cell {
+	font-weight: 500;
+	line-height: 1.5rem;
+}
+
+.MosaicDataTable-row {
+	position: relative;
+}
+
+.MosaicDataTable-row-hover:hover > .MosaicDataTable-cell {
+	background-color: var(--_mdt-row-hover);
+}
+
+.MosaicDataTable-head-row > .MosaicDataTable-cell,
+.MosaicDataTable-row:not(:last-child) > .MosaicDataTable-cell {
+	border-bottom: 1px dashed var(--_mdt-divider);
+}
+
+/* Inside the cells. `cellContentStyles` in mui/style.ts repeats these rules. */
+.MosaicDataTable-docked {
+	position: relative;
+	display: flex;
+	flex-flow: row nowrap;
+	align-content: flex-start;
+	align-items: center;
+	justify-content: flex-start;
+	width: 100%;
+	height: 100%;
+}
+
+.MosaicDataTable-highlight {
+	background-color: var(--_mdt-highlight);
+}
+
+.MosaicDataTable-padded {
+	padding: 8px;
+}
+
+.MosaicDataTable-control {
+	text-align: center;
+}
+
+.MosaicDataTable-skeleton-cell {
+	box-sizing: border-box;
+	padding: 5px 10px;
+}
+
+.MosaicDataTable-empty {
+	height: 150px;
+	pointer-events: none;
+}
+
+.MosaicDataTable-empty-content {
+	position: absolute;
+	left: 50%;
+	padding: 60px;
+	transform: translateX(-50%);
+}
+
+.MosaicDataTable-animated-height {
+	transition: height var(--mosaic-height-transition-duration, 80ms) ease-in-out;
+}
+
+/* Controls */
+.MosaicDataTable-checkbox {
+	width: 18px;
+	height: 18px;
+	margin: 11px;
+	vertical-align: middle;
+	accent-color: var(--_mdt-primary);
+}
+
+.MosaicDataTable-icon-button,
+.MosaicDataTable-sort-label {
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.MosaicDataTable-icon-button {
+	display: inline-flex;
+	margin: 2.5px 3px;
+	padding: 8px;
+	border-radius: 50%;
+	vertical-align: middle;
+}
+
+.MosaicDataTable-icon-button:hover {
+	background-color: color-mix(in srgb, currentColor, transparent 92%);
+}
+
+.MosaicDataTable-icon-button:focus-visible,
+.MosaicDataTable-sort-label:focus-visible {
+	outline: 2px solid var(--_mdt-primary);
+	outline-offset: -2px;
+}
+
+.MosaicDataTable-sort-label {
+	display: inline-flex;
+	align-items: center;
+	padding: 0;
+	text-align: inherit;
+}
+
+.MosaicDataTable-sort-icon {
+	margin: 0 4px;
+	opacity: 0;
+}
+
+.MosaicDataTable-sort-label:hover .MosaicDataTable-sort-icon,
+.MosaicDataTable-sort-label:focus-visible .MosaicDataTable-sort-icon {
+	opacity: 0.5;
+}
+
+.MosaicDataTable-sort-label-active .MosaicDataTable-sort-icon {
+	opacity: 1;
+}
+
+.MosaicDataTable-skeleton {
+	flex-grow: 1;
+	height: 1em;
+	border-radius: 4px;
+	background-color: color-mix(in srgb, currentColor, transparent 89%);
+	animation: MosaicDataTable-pulse 2s ease-in-out 0.5s infinite;
+}
+
+@keyframes MosaicDataTable-pulse {
+	50% {
+		opacity: 0.4;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.MosaicDataTable-animated-height {
+		transition: none;
+	}
+
+	.MosaicDataTable-skeleton {
+		animation: none;
+	}
+}

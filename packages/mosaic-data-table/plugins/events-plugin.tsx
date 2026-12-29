@@ -1,5 +1,21 @@
 import { ColumnDef, GridApi, MosaicDataTableBodyPropsPlugin, MosaicDataTableBodyRowCellPropsPlugin, MosaicDataTableBodyRowPropsPlugin, MosaicDataTableHeadPropsPlugin, MosaicDataTableHeadRowCellPropsPlugin, MosaicDataTableHeadRowPropsPlugin, MosaicDataTablePropsPlugin } from "../types/table-types"
 
+// Methods run on the original object: an event or an element refuses any other `this`
+const extend = <T extends object, D extends object>(target: T, data: D): T & D => new Proxy(target, {
+    get: (target, key) => {
+        if (key in data) {
+            return data[key as keyof D];
+        }
+        const value = Reflect.get(target, key, target);
+        return typeof value === 'function' ? value.bind(target) : value;
+    },
+    set: (target, key, value) => Reflect.set(target, key, value, target)
+}) as T & D;
+
+/** The event itself, with `data` readable on its `currentTarget` */
+const withTargetData = <E extends HTMLElement, D extends object>(event: React.MouseEvent<E>, data: D) =>
+    extend(event, { currentTarget: extend(event.currentTarget, data) });
+
 export const EventsPlugin = ({
     tableOnClick,
     bodyOnClick,
@@ -37,25 +53,12 @@ export const EventsPlugin = ({
         },
         getBodyRowProps: ({row}) => {
             return {
-                onClick: (event: React.MouseEvent<HTMLTableRowElement>) => bodyRowOnClick?.({
-                    ...event,
-                    currentTarget: {
-                        ...event.currentTarget,
-                        row
-                    }
-                })
+                onClick: (event: React.MouseEvent<HTMLTableRowElement>) => bodyRowOnClick?.(withTargetData(event, { row }))
             }
         },
         getBodyRowCellProps: ({columnDef, row, gridApi}) => {
             return {
-                onClick: (event: React.MouseEvent<HTMLTableCellElement>) => bodyRowCellOnClick?.({
-                    ...event,
-                    currentTarget: {
-                        ...event.currentTarget,
-                        columnDef,
-                        row
-                    }
-                })
+                onClick: (event: React.MouseEvent<HTMLTableCellElement>) => bodyRowCellOnClick?.(withTargetData(event, { columnDef, row }))
             }
         },
         getHeadProps: ({gridApi}) => {
@@ -70,13 +73,7 @@ export const EventsPlugin = ({
         },
         getHeadRowCellProps: ({columnDef, gridApi}) => {
             return {
-                onClick: (event: React.MouseEvent<HTMLTableCellElement>) => headRowCellOnClick?.({
-                    ...event,
-                    currentTarget: {
-                        ...event.currentTarget,
-                        columnDef
-                    }
-                })
+                onClick: (event: React.MouseEvent<HTMLTableCellElement>) => headRowCellOnClick?.(withTargetData(event, { columnDef }))
             }
         }
     }

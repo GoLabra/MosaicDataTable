@@ -1,13 +1,14 @@
 import { useMemo } from "react";
 import { GetFunctionParams } from "../types/table-types";
-import { useMemoDebugger } from "../util/use-debug";
+import { useStableList } from "./useStable";
 
 export function usePluginWithParams<F extends (params: any) => any>(
     fn: F,
     params: GetFunctionParams<F>
 ) {
 
-    const plugin = useMemo(() => fn(params), [...Object.values(params)]);
+    const stableParams = useStableList(Object.entries(params).flat());
+    const plugin = useMemo(() => fn(params), [fn, stableParams]);
     return plugin;
 }
 

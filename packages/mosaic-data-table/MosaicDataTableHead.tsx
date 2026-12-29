@@ -1,7 +1,7 @@
-import { TableHead, TableHeadProps } from '@mui/material';
 import { useMemo } from 'react';
+import { useMosaicDataTableSlots, usePluginMap } from './components/grid-context';
 import { MosaicDataTableHeadRow } from './MosaicDataTableHeadRow';
-import { ColumnDef, GridApi, MosaicDataTableHeadPropsPlugin } from './types/table-types';
+import { ColumnDef, GridApi, MosaicDataTableHeadPropsPlugin, SectionElementProps } from './types/table-types';
 
 interface MosaicDataTableHeadProps<T> {
     headCells: ColumnDef<T>[];
@@ -10,10 +10,11 @@ interface MosaicDataTableHeadProps<T> {
 
 export const MosaicDataTableHead = <T,>(props: MosaicDataTableHeadProps<T>) => {
 
-    const pluginMap = props.gridApi.current.pluginMap
+    const { Head } = useMosaicDataTableSlots();
+    const pluginMap = usePluginMap();
 
     const headProps = useMemo(() => {
-        return pluginMap.headProps.reduce((acc: TableHeadProps, plugin: MosaicDataTableHeadPropsPlugin) => {
+        return pluginMap.headProps.reduce((acc: SectionElementProps, plugin: MosaicDataTableHeadPropsPlugin) => {
             const headProps = plugin.getHeadProps({ gridApi: props.gridApi.current });
             return {
                 ...acc,
@@ -51,10 +52,10 @@ export const MosaicDataTableHead = <T,>(props: MosaicDataTableHeadProps<T>) => {
 
     // Memoize the final result to prevent unnecessary re-renders
     const tableHeadElement = useMemo(() => (
-        <TableHead {...headProps}>
+        <Head {...headProps}>
             {headRowsChildren}
-        </TableHead>
-    ), [headProps, headRowsChildren]);
+        </Head>
+    ), [headProps, headRowsChildren, Head]);
 
     return tableHeadElement;
 }

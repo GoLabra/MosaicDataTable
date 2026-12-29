@@ -1,3 +1,4 @@
+import { isSameList } from "../hooks/useStable";
 import { MosaicDataTableBodyCellContentRenderPlugin, MosaicDataTableBodyCellRenderPlugin, MosaicDataTableBodyCellStylePlugin, MosaicDataTableBodyExtraRowEndPlugin, MosaicDataTableBodyExtraRowStartPlugin, MosaicDataTableBodyPropsPlugin, MosaicDataTableBodyRenderPlugin, MosaicDataTableBodyRowCellPropsPlugin, MosaicDataTableBodyRowPropsPlugin, MosaicDataTableBodyRowRenderPlugin, MosaicDataTableBodyRowStylePlugin, MosaicDataTableGridColumnsPlugin, MosaicDataTableHeadCellContentRenderPlugin, MosaicDataTableHeadCellRenderPlugin, MosaicDataTableHeadCellStylePlugin, MosaicDataTableHeadExtraRowEndPlugin, MosaicDataTableHeadExtraRowStartPlugin, MosaicDataTableHeadPropsPlugin, MosaicDataTableHeadRowCellPropsPlugin, MosaicDataTableHeadRowPropsPlugin, MosaicDataTableHeadRowRenderPlugin, MosaicDataTableHeadRowStylePlugin, MosaicDataTablePlugin, MosaicDataTablePropsPlugin, PluginMap } from "../types/table-types";
 
 export function filterGridPlugins<T>(
@@ -38,7 +39,11 @@ export function filterGridPluginsByColumnScope<T>(
 }
 
 
-export const getPluginMap = (plugins: MosaicDataTablePlugin[] | undefined): PluginMap => {
+/**
+ * Groups the plugins by scope. The lists that hold the same plugins as in `previous` are reused,
+ * so that a changed plugin rebuilds only the parts of the table its scopes are about.
+ */
+export const getPluginMap = (plugins: MosaicDataTablePlugin[] | undefined, previous?: PluginMap): PluginMap => {
     const map: PluginMap = {
         gridColumns: filterGridPlugins<MosaicDataTableGridColumnsPlugin>(plugins, 'grid-columns'),
         bodyRender: filterGridPlugins<MosaicDataTableBodyRenderPlugin>(plugins, 'body-render'),
@@ -64,6 +69,14 @@ export const getPluginMap = (plugins: MosaicDataTablePlugin[] | undefined): Plug
         headRowProps: filterGridPlugins<MosaicDataTableHeadRowPropsPlugin>(plugins, 'head-row-props'),
         headRowCellProps: filterGridPlugins<MosaicDataTableHeadRowCellPropsPlugin>(plugins,'head-row-cell-props')  
     }
-    
-    return map;
+
+    if (!previous) {
+        return map;
+    }
+
+    const reused = Object.entries(map).map(([key, list]) => {
+        const previousList = previous[key as keyof PluginMap];
+        return [key, isSameList(list, previousList) ? previousList : list];
+    });
+    return Object.fromEntries(reused) as PluginMap;
 }

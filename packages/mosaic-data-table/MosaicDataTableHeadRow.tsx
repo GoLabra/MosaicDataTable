@@ -1,17 +1,16 @@
-import { TableRow, TableRowProps } from '@mui/material'
-import { SxProps, Theme } from '@mui/material/styles'
 import { ReactNode, useCallback, useMemo } from 'react'
 import { MosaicDataTableHeadCell } from './MosaicDataTableHeadRowCell'
-import { EnhancedTableProps, MosaicDataTableHeadRowPropsPlugin, MosaicDataTableHeadRowStylePlugin } from './types/table-types'
-import { MosaicDataTableHeadRowRoot } from './style'
+import { EnhancedTableProps, GridStyle, MosaicDataTableHeadRowPropsPlugin, MosaicDataTableHeadRowStylePlugin, RowElementProps } from './types/table-types'
+import { useMosaicDataTableSlots, usePluginMap } from './components/grid-context'
 
 export const MosaicDataTableHeadRow = <T,>(props: EnhancedTableProps<T>) => {
     const { headCells } = props
+    const { HeadRow } = useMosaicDataTableSlots();
 
-    const pluginMap = props.gridApi.current.pluginMap
+    const pluginMap = usePluginMap();
     
-    const rowStyle = useMemo((): SxProps<Theme> => {
-        return pluginMap.headRowStyle.reduce((acc: SxProps<Theme>, plugin: MosaicDataTableHeadRowStylePlugin) => {
+    const rowStyle = useMemo((): GridStyle => {
+        return pluginMap.headRowStyle.reduce((acc: GridStyle, plugin: MosaicDataTableHeadRowStylePlugin) => {
             const rowStyle = plugin.getHeadRowStyle?.({ gridApi: props.gridApi.current, caller: props.caller });
             return {
                 ...acc,
@@ -21,7 +20,7 @@ export const MosaicDataTableHeadRow = <T,>(props: EnhancedTableProps<T>) => {
     }, [pluginMap.headRowStyle, props.caller]);
 
     const headRowProps = useMemo(() => {
-        return pluginMap.headRowProps.reduce((acc: TableRowProps, plugin: MosaicDataTableHeadRowPropsPlugin) => {
+        return pluginMap.headRowProps.reduce((acc: RowElementProps, plugin: MosaicDataTableHeadRowPropsPlugin) => {
             const bodyRowProps = plugin.getHeadRowProps({ gridApi: props.gridApi.current });
             return {
                 ...acc,
@@ -48,7 +47,7 @@ export const MosaicDataTableHeadRow = <T,>(props: EnhancedTableProps<T>) => {
     const finalRowSx = useMemo(() => ({
         ...(props.sx ?? {}),
         ...rowStyle
-    } as SxProps<Theme>), [props.sx, rowStyle]);
+    } as GridStyle), [props.sx, rowStyle]);
 
     // Optimized getRow function with better memoization
     const getRow = useCallback((params: { children?: ReactNode }) => {
@@ -68,15 +67,15 @@ export const MosaicDataTableHeadRow = <T,>(props: EnhancedTableProps<T>) => {
 
         // Default row rendering
         return (
-            <MosaicDataTableHeadRowRoot 
+            <HeadRow 
                 key="head-row" 
                 sx={finalRowSx} 
                 {...headRowProps}
             >
                 {params.children}
-            </MosaicDataTableHeadRowRoot>
+            </HeadRow>
         );
-    }, [pluginMap.headRowRender, props.caller, headRowProps, finalRowSx]);
+    }, [pluginMap.headRowRender, props.caller, headRowProps, finalRowSx, HeadRow]);
 
     // Memoize the final result to prevent unnecessary re-renders
     const rowElement = useMemo(() => 
