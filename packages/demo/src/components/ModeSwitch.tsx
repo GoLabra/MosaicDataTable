@@ -1,36 +1,19 @@
 'use client';
 
-import { useColorScheme, Box, FormControl, InputLabel, Select, MenuItem } from "@mui/material";
+import { useEffect, useSyncExternalStore } from 'react';
+import { applyColorMode, type ColorMode, getColorMode, setColorMode, subscribeToColorMode } from './color-mode';
 
 export default function ModeSwitch() {
-    const { mode, setMode } = useColorScheme();
-    
-    // Add default fallback value
-    const currentMode = mode || 'light';
+
+    const mode = useSyncExternalStore<ColorMode>(subscribeToColorMode, getColorMode, () => 'system');
+
+    useEffect(() => subscribeToColorMode(applyColorMode), []);
 
     return (
-        <Box
-            sx={{
-                display: 'flex',
-                justifyContent: 'flex-end',
-                mt: 1,
-                p: 1,
-            }}
-        >
-            <FormControl>
-                <InputLabel id="mode-select-label">Theme</InputLabel>
-                <Select
-                    labelId="mode-select-label"
-                    id="mode-select"
-                    value={currentMode}
-                    onChange={(event) => setMode(event.target.value as "light" | "dark" | "system")}
-                    label="Theme"
-                >
-                    <MenuItem value="system">System</MenuItem>
-                    <MenuItem value="light">Light</MenuItem>
-                    <MenuItem value="dark">Dark</MenuItem>
-                </Select>
-            </FormControl>
-        </Box>
+        <select aria-label="Theme" value={mode} onChange={(event) => setColorMode(event.target.value as ColorMode)}>
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+        </select>
     );
 }

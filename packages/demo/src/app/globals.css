@@ -1,0 +1,221 @@
+/* The demo's own look, the same around every implementation */
+:root {
+    --demo-background: #fff;
+    --demo-text: #212121;
+    --demo-muted: #666;
+    --demo-border: #e0e0e0;
+    --demo-accent: #1565c0;
+    color-scheme: light;
+}
+
+:root.dark {
+    --demo-background: #121212;
+    --demo-text: #fff;
+    --demo-muted: #b0b0b0;
+    --demo-border: #333;
+    --demo-accent: #90caf9;
+    color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--demo-background);
+    color: var(--demo-text);
+    line-height: 1.5;
+}
+
+.demo-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+main.demo-container {
+    padding-bottom: 64px;
+}
+
+.demo-header {
+    /* CssBaseline sets them on the body */
+    font-size: 16px;
+    line-height: 1.5;
+    letter-spacing: normal;
+}
+
+.demo-header a,
+.demo-cards a {
+    color: var(--demo-accent);
+    text-decoration: none;
+}
+
+.demo-header a:hover,
+.demo-cards a:hover {
+    text-decoration: underline;
+}
+
+.demo-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--demo-border);
+}
+
+.demo-header .demo-brand {
+    color: inherit;
+    font-weight: 700;
+}
+
+.demo-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    flex-grow: 1;
+    gap: 4px;
+}
+
+.demo-tabs a,
+.demo-pages a {
+    padding: 4px 12px;
+    border-radius: 6px;
+}
+
+.demo-tabs a[aria-current],
+.demo-pages a[aria-current] {
+    background: color-mix(in srgb, var(--demo-accent), transparent 85%);
+    font-weight: 500;
+}
+
+.demo-pages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--demo-border);
+    font-size: 14px;
+}
+
+.demo-title {
+    margin: 32px 0;
+}
+
+.demo-title h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 500;
+}
+
+.demo-title p {
+    margin: 4px 0 0;
+    color: var(--demo-muted);
+}
+
+.demo-title code,
+.demo-cards code {
+    padding: 2px 6px;
+    border: 1px solid var(--demo-border);
+    border-radius: 4px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.demo-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 16px;
+    margin: 32px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.demo-cards > li {
+    padding: 20px;
+    border: 1px solid var(--demo-border);
+    border-radius: 8px;
+}
+
+.demo-cards h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 500;
+}
+
+.demo-cards ul {
+    margin: 16px 0 0;
+    padding-left: 20px;
+}
+
+.demo-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-bottom: 24px;
+}
+
+.demo-options label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.demo-example + .demo-example {
+    margin-top: 64px;
+}
+
+.demo-example h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 500;
+}
+
+.demo-example h2 + p {
+    margin: 4px 0 16px;
+    color: var(--demo-muted);
+}
+
+/* Used by the base examples */
+.demo-editable {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: text;
+}
+
+.demo-switch {
+    width: 32px;
+    height: 18px;
+    padding: 2px;
+    border: 0;
+    border-radius: 9px;
+    background: #888;
+    vertical-align: middle;
+    cursor: pointer;
+}
+
+.demo-switch::before {
+    content: '';
+    display: block;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 100ms;
+}
+
+.demo-switch[aria-checked='true'] {
+    background: #2e7d32;
+}
+
+.demo-switch[aria-checked='true']::before {
+    transform: translateX(14px);
+}

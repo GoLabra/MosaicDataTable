@@ -1,72 +1,23 @@
-import * as React from 'react';
-import { AppRouterCacheProvider } from '@mui/material-nextjs/v16-appRouter';
-import { ThemeProvider } from '@mui/material/styles';
-import CssBaseline from '@mui/material/CssBaseline';
-import theme from '@/theme';
-import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
-import { Box, Container, IconButton, Stack, Typography } from '@mui/material';
-import GitHubIcon from '@mui/icons-material/GitHub';
-import { Menu } from '@/components/menu';
-import ModeSwitch from '@/components/ModeSwitch';
-import { ClientProviders } from './providers';
-import Copyright from '@/components/Copyright';
+import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
+import { DemoHeader } from '@/components/demo-header';
+import { initColorModeScript } from '@/components/color-mode';
+import { roboto } from '@/fonts';
+import './globals.css';
 
-export default function RootLayout(props: { children: React.ReactNode }) {
+export const metadata: Metadata = {
+    title: 'MosaicDataTable',
+    description: 'Plugin-based React data table, with or without a UI kit',
+};
+
+// Nothing of a UI kit in here: each implementation brings its own in its layout
+export default function RootLayout({ children }: { children: ReactNode }) {
     return (
-        <html lang="en" suppressHydrationWarning>
+        <html lang="en" className={roboto.className} suppressHydrationWarning>
             <body>
-
-                    <InitColorSchemeScript defaultMode="system" modeStorageKey="theme-mode" attribute="class" />
-                    <AppRouterCacheProvider options={{ enableCssLayer: false }}>
-                        <ThemeProvider theme={theme} defaultMode="system" modeStorageKey="theme-mode">
-                            {/* CssBaseline kickstart an elegant, consistent, and simple baseline to build upon. */}
-                            <CssBaseline enableColorScheme />
-
-                            <Container maxWidth="lg">
-
-                                <Stack direction="row" sx={{ justifyContent: 'flex-end', alignItems: 'center', gap: 1 }}>
-                                    <ModeSwitch />
-                                </Stack>
-
-
-                                <Box
-                                    sx={{
-                                        my: 4,
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        justifyContent: 'center',
-                                        alignItems: 'center',
-                                    }}
-                                >
-                                    <ClientProviders>
-                                        {props.children}
-                                    </ClientProviders>
-
-
-                                </Box>
-
-                                <Stack direction="row" sx={{ justifyContent: 'flex-end', alignItems: 'center', gap: 1 }}>
-                                    <Copyright />
-                                    <IconButton
-                                        color="primary"
-                                        component="a"
-                                        href="https://github.com/GoLabra/MosaicDataTable"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        sx={{ width: 'auto' }}
-                                    >
-                                        <GitHubIcon />
-                                    </IconButton>
-                                </Stack>
-
-                                <Menu />
-                            </Container>
-
-
-
-                        </ThemeProvider>
-                    </AppRouterCacheProvider>
-            
+                <script dangerouslySetInnerHTML={{ __html: initColorModeScript }} />
+                <DemoHeader />
+                <main className="demo-container">{children}</main>
             </body>
         </html>
     );
