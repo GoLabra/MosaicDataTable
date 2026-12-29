@@ -12,6 +12,8 @@ export const MosaicDataTableHeadCell = <T,>(props: {
 }) => {
 
 	const pluginMap = props.gridApi.current.pluginMap
+	// A cell can depend on the other columns (ex: pinned offsets), so it is rebuilt when they change
+	const columns = props.gridApi.current.columns
 
 	const cellStyle = useMemo((): SxProps<Theme> => {
 		return pluginMap.headCellStyle.reduce((acc: SxProps<Theme>, plugin: MosaicDataTableHeadCellStylePlugin) => {
@@ -82,7 +84,7 @@ export const MosaicDataTableHeadCell = <T,>(props: {
 			</MosaicDataTableCellRoot>
 		);
 
-	}, [pluginMap.headCellRender, props.headCell, props.caller, cellContent, cellProps, cellStyle]);
+	}, [pluginMap.headCellRender, props.headCell, props.caller, cellContent, cellProps, cellStyle, columns]);
 
 	return getCell;
 }

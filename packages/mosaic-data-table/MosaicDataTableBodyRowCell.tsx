@@ -13,6 +13,8 @@ export function MosaicDataTableBodyRowCell<T>(props: {
 }) {
 
     const pluginMap = props.gridApi.current.pluginMap
+    // A cell can depend on the other columns (ex: pinned offsets), so it is rebuilt when they change
+    const columns = props.gridApi.current.columns
 
     const cellStyle = useMemo((): SxProps<Theme> => {
         return pluginMap.bodyCellStyle.reduce((acc: SxProps<Theme>, plugin: MosaicDataTableBodyCellStylePlugin) => {
@@ -73,7 +75,7 @@ export function MosaicDataTableBodyRowCell<T>(props: {
                 {cellContent}
             </MosaicDataTableCellRoot>
         );
-    }, [pluginMap.bodyCellRender, props.headCell, props.row, props.rowId, bodyRowCellProps, cellStyle, cellContent]);
+    }, [pluginMap.bodyCellRender, props.headCell, props.row, props.rowId, bodyRowCellProps, cellStyle, cellContent, columns]);
 
     return getCell;
 }
